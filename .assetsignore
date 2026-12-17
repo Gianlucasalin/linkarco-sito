@@ -1,0 +1,5 @@
+_worker
+_src
+wrangler.jsonc
+.assetsignore
+.git
