@@ -76,8 +76,8 @@ async function kvNews(env, key) {
 
 function secure(resp, extra = {}) {
   const r = new Response(resp.body, resp);
+  for (const h of ['x-github-request-id', 'x-fastly-request-id', 'x-served-by', 'x-cache', 'x-cache-hits', 'x-timer', 'via', 'source-age', 'access-control-allow-origin']) r.headers.delete(h);
   for (const [k, v] of Object.entries({ ...SECURITY, ...extra })) r.headers.set(k, v);
-  for (const h of ['x-github-request-id', 'x-fastly-request-id', 'x-served-by', 'x-cache', 'x-cache-hits', 'x-timer', 'via', 'source-age', 'x-frame-options', 'access-control-allow-origin']) r.headers.delete(h);
   return r;
 }
 
