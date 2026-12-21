@@ -1,5 +1,8 @@
-// LINKARCO · Worker di Cloudflare: serve il sito, aggiunge le protezioni e le notizie del giorno.
-const ORIGIN = 'https://raw.githubusercontent.com/Gianlucasalin/linkarco-sito/cloudflare';
+// LINKARCO · Worker di Cloudflare: serve il sito, aggiunge le protezioni, le notizie del giorno e le fotografie.
+import { home, archive, fmtDate } from './render.mjs';
+
+const BASE = 'https://raw.githubusercontent.com/Gianlucasalin/linkarco-sito/';
+let ORIGIN = BASE + 'cloudflare';
 const SECURITY = {
   'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
@@ -14,55 +17,38 @@ const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8'
   xml: 'application/xml; charset=utf-8', txt: 'text/plain; charset=utf-8', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml',
   woff2: 'font/woff2', mp4: 'video/mp4', pdf: 'application/pdf', ico: 'image/x-icon' };
 const PRIVATE = /^\/(_worker|_src|wrangler\.jsonc|\.assetsignore|\.git)/;
+const WIDTHS = new Set([480, 800, 1200, 1600, 2400]);
+const PHOTO_ID = /^photo-[0-9]{6,16}-[0-9a-f]{6,16}$/;
+const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|linkedin|embedly|preview|whatsapp|telegram|lighthouse|pagespeed/i;
+const LANG_PATH = { it: '/', en: '/en/', fr: '/fr/', de: '/de/' };
+const IT = new Set(['IT', 'SM', 'VA']);
+const FR = new Set(['FR', 'MC', 'SN', 'CI', 'CM', 'ML', 'BF', 'NE', 'TG', 'BJ', 'GA', 'CG', 'CD', 'MG', 'GN', 'HT', 'TD', 'CF', 'DJ', 'KM', 'RW', 'BI', 'NC', 'PF', 'RE', 'GP', 'MQ', 'GF', 'YT', 'PM', 'WF', 'MA', 'DZ', 'TN']);
+const DE = new Set(['DE', 'AT', 'LI']);
+const MULTI = { CH: 'de', BE: 'fr', LU: 'fr', CA: 'en' };
 
-let I18N = null;
+let I18N = null, I18N_REF = '';
 async function i18n() {
-  if (I18N) return I18N;
-  const r = await fetch(`${ORIGIN}/_worker/i18n.json`, { cf: { cacheTtl: 3600, cacheEverything: true } });
+  if (I18N && I18N_REF === ORIGIN) return I18N;
+  I18N_REF = ORIGIN;
+  const r = await fetch(`${ORIGIN}/_worker/i18n.json`, { cf: { cacheTtl: 86400, cacheEverything: true } });
   I18N = await r.json();
   return I18N;
 }
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const safeUrl = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(u || '') ? u : '#');
-const safeImg = (s) => (/^[a-z0-9-]{1,40}$/.test(s || '') ? s : null);
-
-function renderer(L) {
-  const fmtDate = (iso, lang) => {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
-    if (!m) return '';
-    const y = +m[1], mo = L.MONTHS[lang][+m[2] - 1], d = +m[3];
-    if (lang === 'de') return `${d}. ${mo} ${y}`;
-    if (lang === 'fr' && d === 1) return `1er ${mo} ${y}`;
-    return `${d} ${mo} ${y}`;
-  };
-  const cname = (c, l) => (L.COUNTRY[c] || L.COUNTRY.WORLD)[l];
-  const region = (c) => L.REGION_OF[c] || 'world';
-  const category = (c, l) => (L.CATEGORY[c] || L.CATEGORY.infrastructure)[l];
-  const ORDER = Object.fromEntries([...L.REGIONS, 'world'].map((r, i) => [r, i]));
-  const sorted = (items) => items.map((it, i) => [it, i]).sort((a, b) => (ORDER[region(a[0].country)] ?? 99) - (ORDER[region(b[0].country)] ?? 99) || a[1] - b[1]).map((x) => x[0]);
-  const card = (it, lang, big) => {
-    const loc = it[lang] || it.en || {};
-    const date = fmtDate(it.date, lang);
-    const meta = `${esc(L.T[lang].source)}: ${esc(it.source)}${date ? ' · ' + esc(date) : ''}`;
-    const body = `<div class="body"><p class="tag">${esc(cname(it.country, lang))} · ${esc(category(it.category, lang))}</p><h3><a href="${esc(safeUrl(it.url))}" rel="noopener nofollow" target="_blank">${esc(loc.title)}</a></h3><p class="txt">${esc(loc.text)}</p><p class="meta">${meta}</p></div>`;
-    const attrs = `data-region="${region(it.country)}" data-country="${esc(it.country)}" data-cname="${esc(cname(it.country, lang))}"`;
-    if (big) {
-      const img = safeImg(it.img) || L.CAT_IMG[it.category] || 'viadotto';
-      return `<article class="card big" ${attrs}><img src="/assets/img/${img}.jpg" alt="" width="1168" height="880" loading="lazy">${body}</article>`;
-    }
-    return `<article class="card" ${attrs}>${body}</article>`;
-  };
-  return {
-    fmtDate,
-    cards: (items, lang, limit) => sorted(items).slice(0, limit || items.length).map((it, i) => card(it, lang, limit && i === 0)).join(''),
-    band: (items, lang) => {
-      const seen = [];
-      for (const it of sorted(items)) if (!seen.includes(it.country)) seen.push(it.country);
-      const one = seen.map((c) => `<span>${esc(cname(c, lang))}</span>`).join('');
-      return `<div class="run">${one}</div><div class="run" aria-hidden="true">${one}</div>`;
-    },
-  };
+function langFor(request) {
+  const cookie = request.headers.get('Cookie') || '';
+  const m = /(?:^|;\s*)lk_lang=(it|en|fr|de)\b/.exec(cookie);
+  if (m) return m[1];
+  const country = (request.cf && request.cf.country) || '';
+  if (IT.has(country)) return 'it';
+  if (FR.has(country)) return 'fr';
+  if (DE.has(country)) return 'de';
+  if (MULTI[country]) {
+    const al = (request.headers.get('Accept-Language') || '').toLowerCase();
+    const first = al.split(',').map((x) => x.trim().slice(0, 2)).find((x) => ['it', 'fr', 'de', 'en'].includes(x));
+    return first || MULTI[country];
+  }
+  return country ? 'en' : 'it';
 }
 
 async function kvNews(env, key) {
@@ -76,7 +62,7 @@ async function kvNews(env, key) {
 
 function secure(resp, extra = {}) {
   const r = new Response(resp.body, resp);
-  for (const h of ['x-github-request-id', 'x-fastly-request-id', 'x-served-by', 'x-cache', 'x-cache-hits', 'x-timer', 'via', 'source-age', 'access-control-allow-origin']) r.headers.delete(h);
+  for (const h of ['x-github-request-id', 'x-fastly-request-id', 'x-served-by', 'x-cache', 'x-cache-hits', 'x-timer', 'via', 'source-age', 'access-control-allow-origin', 'imgix-id', 'x-imgix-id']) r.headers.delete(h);
   for (const [k, v] of Object.entries({ ...SECURITY, ...extra })) r.headers.set(k, v);
   return r;
 }
@@ -87,22 +73,41 @@ async function origin(path, request) {
   const headers = {};
   const range = request.headers.get('Range');
   if (range) headers.Range = range;
-  const ttl = ext === 'html' ? 300 : 86400;
-  const r = await fetch(ORIGIN + encodeURI(file), { headers, cf: { cacheTtl: ttl, cacheEverything: true } });
+  const r = await fetch(ORIGIN + encodeURI(file), { headers, cf: { cacheTtl: 86400, cacheEverything: true } });
   const out = new Response(r.body, { status: r.status, headers: { 'Content-Type': TYPES[ext] || 'application/octet-stream' } });
   for (const h of ['Content-Range', 'Accept-Ranges', 'Content-Length', 'ETag']) { const v = r.headers.get(h); if (v) out.headers.set(h, v); }
   return { resp: out, ext, ok: r.ok || r.status === 206 };
 }
 
+async function photo(key, w) {
+  const L = await i18n();
+  const id = L.PHOTOS[key] || (PHOTO_ID.test(key) ? key : null);
+  if (!id || !WIDTHS.has(w)) return secure(new Response('Not found', { status: 404 }));
+  const r = await fetch(`https://images.unsplash.com/${id}?w=${w}&q=72&fm=jpg&fit=max`, { cf: { cacheTtl: 2592000, cacheEverything: true } });
+  if (!r.ok) return secure(new Response('Not found', { status: 404 }));
+  return secure(new Response(r.body, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=2592000, immutable' } }));
+}
+
 export default {
   async fetch(request, env) {
+    ORIGIN = BASE + (/^[0-9a-f]{40}$/.test(env.REF || '') ? env.REF : 'cloudflare');
     const url = new URL(request.url);
     if (url.hostname === 'linkarco.com') { url.hostname = 'www.linkarco.com'; return Response.redirect(url.toString(), 301); }
     if (!['GET', 'HEAD'].includes(request.method)) return secure(new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } }));
-    let path = decodeURIComponent(url.pathname);
+    let path;
+    try { path = decodeURIComponent(url.pathname); } catch (e) { return secure(new Response('Bad request', { status: 400 })); }
     if (path.includes('..') || PRIVATE.test(path)) return secure(new Response('Not found', { status: 404 }));
-    // indirizzi senza barra finale: /en -> /en/
+
+    const ph = /^\/ph\/([a-z0-9-]{2,40})\/(\d{3,4})\.jpg$/.exec(path);
+    if (ph) return photo(ph[1], +ph[2]);
+
     if (!path.endsWith('/') && !/\.[a-z0-9]{2,5}$/i.test(path)) { url.pathname = path + '/'; return Response.redirect(url.toString(), 301); }
+
+    // Chi arriva sulla prima pagina vede la lingua del Paese in cui si trova (o quella scelta).
+    if (path === '/' && !url.searchParams.has('lang') && !BOTS.test(request.headers.get('User-Agent') || '')) {
+      const lang = langFor(request);
+      if (lang !== 'it') return secure(new Response(null, { status: 302, headers: { Location: LANG_PATH[lang], 'Cache-Control': 'private, no-store', Vary: 'Cookie, Accept-Language' } }));
+    }
 
     if (path === '/news/latest.json' || path === '/news/archive.json') {
       const data = await kvNews(env, path.includes('archive') ? 'archive' : 'latest');
@@ -115,25 +120,29 @@ export default {
       return secure(new Response(nf.ok ? nf.resp.body : 'Not found', { status: 404, headers: { 'Content-Type': TYPES.html } }));
     }
 
-    if (ext === 'html' && (path.endsWith('/'))) {
+    if (ext === 'html' && path.endsWith('/')) {
       const L = await i18n();
       const homeLang = L.HOMES[path], worldLang = L.WORLDS[path];
+      const pageCache = { 'Cache-Control': 'public, max-age=300', Vary: 'Cookie' };
       if (homeLang || worldLang) {
         const lang = homeLang || worldLang;
         const data = homeLang ? await kvNews(env, 'latest') : ((await kvNews(env, 'archive')) || (await kvNews(env, 'latest')));
         if (data) {
-          const R = renderer(L);
-          let rw = new HTMLRewriter().on('#lk-updated', { element(el) { el.setInnerContent(`${L.T[lang].updated} ${R.fmtDate(data.updated, lang)}`); } });
+          let rw = new HTMLRewriter().on('#lk-updated', { element(el) { el.setInnerContent(`${L.T[lang].updated} ${fmtDate(L, data.updated, lang)}`); } });
           if (homeLang) {
-            rw = rw.on('#lk-news', { element(el) { el.setInnerContent(R.cards(data.items, lang, 12), { html: true }); } })
-                   .on('#lk-band', { element(el) { el.setInnerContent(R.band(data.items, lang), { html: true }); } });
+            const H = home(L, data, lang);
+            rw = rw.on('#lk-top', { element(el) { el.setInnerContent(H.top, { html: true }); } })
+                   .on('#lk-groups', { element(el) { el.setInnerContent(H.groups, { html: true }); } })
+                   .on('#lk-dots', { element(el) { el.setInnerContent(H.dots, { html: true }); } })
+                   .on('#lk-mapnote', { element(el) { el.setInnerContent(H.count); } });
           } else {
-            rw = rw.on('#lk-archive', { element(el) { el.setInnerContent(R.cards(data.items, lang), { html: true }); } });
+            const A = archive(L, data, lang);
+            rw = rw.on('#lk-archive', { element(el) { el.setInnerContent(A, { html: true }); } });
           }
-          return secure(rw.transform(resp), { 'Cache-Control': 'public, max-age=300' });
+          return secure(rw.transform(resp), pageCache);
         }
       }
-      return secure(resp, { 'Cache-Control': 'public, max-age=300' });
+      return secure(resp, pageCache);
     }
     const extra = { 'Cache-Control': path.startsWith('/assets/') ? 'public, max-age=86400' : 'public, max-age=3600' };
     if (ext === 'pdf') extra['Content-Disposition'] = 'inline';

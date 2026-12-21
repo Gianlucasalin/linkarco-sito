@@ -1,81 +1,56 @@
+// LINKARCO · movimento e piccole comodità, nessun tracciamento.
 (function () {
-  'use strict';
-  var d = document;
-
-  // Menu su telefono
-  var menu = d.querySelector('.menu');
-  if (menu) {
-    menu.addEventListener('click', function (e) { if (e.target.closest('.panel a')) menu.removeAttribute('open'); });
-  }
-
-  // Scorciatoie da tastiera, come nei libri di Stripe Press
-  var keys = {};
-  d.querySelectorAll('.nav a[data-key]').forEach(function (a) { keys[a.dataset.key] = a.getAttribute('href'); });
-  d.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && menu) { menu.removeAttribute('open'); return; }
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var t = e.target;
-    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-    var href = keys[(e.key || '').toLowerCase()];
-    if (!href) return;
-    e.preventDefault();
-    var hash = href.slice(href.indexOf('#'));
-    var el = href.charAt(0) === '#' ? d.querySelector(hash) : null;
-    if (el) { el.scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', hash); }
-    else { location.href = href; }
-  });
-
-  // Filtri per area e per Paese
-  var grid = d.getElementById('lk-news') || d.getElementById('lk-archive');
-  var none = d.querySelector('.none');
-  var sel = d.getElementById('lk-country');
-  var region = 'all';
-  function cards() { return grid ? Array.prototype.slice.call(grid.querySelectorAll('.card')) : []; }
-  function apply() {
-    var c = sel ? sel.value : '';
-    var shown = 0;
-    cards().forEach(function (el) {
-      var ok = (region === 'all' || el.dataset.region === region) && (!c || el.dataset.country === c);
-      el.hidden = !ok; if (ok) shown++;
-    });
-    if (none) none.hidden = shown > 0;
-  }
-  d.querySelectorAll('.chips button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      region = b.dataset.r;
-      d.querySelectorAll('.chips button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      if (sel) sel.value = '';
-      apply();
-    });
-  });
-  if (sel && grid) {
-    var seen = {};
-    var list = cards().map(function (el) { return [el.dataset.country, el.dataset.cname]; })
-      .filter(function (p) { if (seen[p[0]]) return false; seen[p[0]] = 1; return true; })
-      .sort(function (a, b) { return a[1].localeCompare(b[1]); });
-    list.forEach(function (p) { var o = d.createElement('option'); o.value = p[0]; o.textContent = p[1]; sel.appendChild(o); });
-    sel.addEventListener('change', apply);
-  }
-
-  // Video: partono quando si vedono o al passaggio del mouse
+  var d = document, root = d.documentElement;
+  root.classList.add('js');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var hero = d.querySelector('.hero video.bg');
-  if (hero && reduce) { hero.removeAttribute('autoplay'); hero.pause(); }
-  var vids = d.querySelectorAll('.vcard');
-  function play(card, on) {
-    var v = card.querySelector('video'); if (!v) return;
-    if (on) { var p = v.play(); if (p && p.catch) p.catch(function () {}); card.classList.add('playing'); }
-    else { v.pause(); card.classList.remove('playing'); }
-  }
-  vids.forEach(function (card) {
-    card.addEventListener('mouseenter', function () { play(card, true); });
-    card.addEventListener('mouseleave', function () { play(card, false); });
-    card.addEventListener('click', function () { play(card, !card.classList.contains('playing')); });
+
+  function ready(fn) { if (d.readyState !== 'loading') fn(); else d.addEventListener('DOMContentLoaded', fn); }
+
+  ready(function () {
+    // Testata che si scurisce allo scorrimento
+    var top = d.querySelector('.top');
+    function onScroll() { if (top) top.classList.toggle('scrolled', window.scrollY > 40); }
+    onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+
+    // Il menu del telefono si chiude dopo la scelta
+    d.querySelectorAll('.menu .panel a').forEach(function (a) { a.addEventListener('click', function () { var m = a.closest('details'); if (m) m.open = false; }); });
+
+    // La lingua scelta resta memorizzata (solo per la lingua, per un anno)
+    d.querySelectorAll('.langs a[data-lang]').forEach(function (a) {
+      a.addEventListener('click', function () { d.cookie = 'lk_lang=' + a.getAttribute('data-lang') + '; Path=/; Max-Age=31536000; SameSite=Lax; Secure'; });
+    });
+
+    // Sul telefono la mappa parte centrata sull'Europa
+    d.querySelectorAll('.mapscroll').forEach(function (m) { if (m.scrollWidth > m.clientWidth) m.scrollLeft = (m.scrollWidth - m.clientWidth) * 0.5; });
+
+    // Numeri che contano
+    function countUp(el) {
+      var end = parseFloat(el.getAttribute('data-count')); if (!isFinite(end)) return;
+      var dec = parseInt(el.getAttribute('data-dec') || '0', 10);
+      var loc = el.getAttribute('data-loc') || root.lang || 'it'; if (loc === 'en') loc = 'en-GB';
+      var pre = (el.textContent.match(/^[^\d]*/) || [''])[0];
+      var fmt = function (v) { return pre + v.toLocaleString(loc, { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' }); };
+      if (reduce) { el.textContent = fmt(end); return; }
+      var t0 = null, dur = 1600;
+      function step(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / dur); var e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(end * e); if (p < 1) requestAnimationFrame(step); }
+      el.textContent = fmt(0); requestAnimationFrame(step);
+    }
+
+    var items = d.querySelectorAll('.rv');
+    if (!('IntersectionObserver' in window)) { items.forEach(function (el) { el.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target; el.classList.add('in'); io.unobserve(el);
+        el.querySelectorAll('[data-count]').forEach(countUp);
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+    items.forEach(function (el) { io.observe(el); });
+
+    // I video partono solo quando si vedono
+    var vio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { var v = en.target; if (en.isIntersecting && !reduce) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); });
+    }, { threshold: 0.35 });
+    d.querySelectorAll('.film video').forEach(function (v) { vio.observe(v); });
   });
-  if (!reduce && 'IntersectionObserver' in window && window.matchMedia('(hover: none)').matches) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (en) { play(en.target, en.isIntersecting && en.intersectionRatio > 0.6); });
-    }, { threshold: [0, 0.6, 1] });
-    vids.forEach(function (c) { io.observe(c); });
-  }
 })();
