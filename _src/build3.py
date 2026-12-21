@@ -13,7 +13,7 @@ NEWS = json.load(open(NEWS_PATH, encoding="utf-8"))
 GEO = json.load(open(os.path.join(SRC, "geo.json")))
 PHOTOS = json.load(open(os.path.join(SRC, "photos.json")))
 E = lambda s: html.escape(str(s), quote=True)
-V = "3"
+V = "3.1"
 for l in LANGS:
     T[l].update(EXTRA[l])
 
