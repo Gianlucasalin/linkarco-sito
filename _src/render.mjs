@@ -65,7 +65,8 @@ const SIZES = { lead: '(max-width: 900px) 100vw, 60vw', mid: '(max-width: 900px)
 
 export function card(L, it, lang, kind, used) {
   const loc = it[lang] || it.en || {};
-  const ph = photoFor(L, it, used);
+  const pk = photoFor(L, it, used);
+  const ph = L.PHOTOS[pk] || pk;
   const date = fmtDate(L, it.date, lang);
   const tag = kind === 'italy' ? esc(catName(L, it.category, lang)) : `${esc(cname(L, it.country, lang))} · ${esc(catName(L, it.category, lang))}`;
   const k = kind === 'lead' || kind === 'mid' ? kpiHtml(kpi(it, lang), lang) : '';
@@ -97,7 +98,8 @@ export function italia(L, list, lang) {
 export function article(L, it, lang, related) {
   const loc = it[lang] || it.en || {};
   const used = new Set();
-  const ph = photoFor(L, it, used);
+  const key = photoFor(L, it, used);
+  const ph = L.PHOTOS[key] || key;
   const date = fmtDate(L, it.date || it.added, lang);
   const T = L.T[lang];
   const body = (Array.isArray(loc.body) && loc.body.length ? loc.body : [loc.text]).map((p) => `<p>${esc(p)}</p>`).join('');

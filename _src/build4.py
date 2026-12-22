@@ -112,9 +112,10 @@ def intro(lang):
 <button type="button" class="iskip">{E(V4[lang]["skip"])}</button>
 </div>'''
 
+HERO = PHOTOS_EXTRA["hero"]
 def hero_img():
-    set_ = ", ".join(f"/ph/hero/{w}.jpg {w}w" for w in (800, 1200, 1600, 2400))
-    return f'<img class="bg" src="/ph/hero/1600.jpg" srcset="{set_}" sizes="100vw" alt="" width="2400" height="1600" fetchpriority="high" decoding="async">'
+    set_ = ", ".join(f"/ph/{HERO}/{w}.jpg {w}w" for w in (800, 1200, 1600, 2400))
+    return f'<img class="bg" src="/ph/{HERO}/1600.jpg" srcset="{set_}" sizes="100vw" alt="" width="2400" height="1600" fetchpriority="high" decoding="async">'
 
 def statement(lang):
     words = V4[lang]["statement"].split(" ")
@@ -140,7 +141,7 @@ def home(lang, R):
     cover = "copertina-n0-it" if lang == "it" else "copertina-n0-en"
     verify = '<meta name="google-site-verification" content="Nhh57hsvGAoDE3nefVYqBQiwecqTltAQScATgcve8bI">\n' if lang == "it" else ""
     kw = f'<meta name="keywords" content="{E(KEYWORDS[lang])}">\n'
-    preload = '<link rel="preload" as="image" href="/ph/hero/1600.jpg" imagesrcset="' + ", ".join(f"/ph/hero/{w}.jpg {w}w" for w in (800, 1200, 1600, 2400)) + '" imagesizes="100vw">\n'
+    preload = f'<link rel="preload" as="image" href="/ph/{HERO}/1600.jpg" imagesrcset="' + ", ".join(f"/ph/{HERO}/{w}.jpg {w}w" for w in (800, 1200, 1600, 2400)) + '" imagesizes="100vw">\n'
     bio = "".join(f"<p>{E(p)}</p>" for p in t["bio"])
     return head(lang, T0["title"], T0["desc"], SITE + PATH[lang], PATH, verify + kw + jsonld(lang) + "\n", preload) + f'''
 <body class="home">
