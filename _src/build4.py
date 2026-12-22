@@ -153,7 +153,7 @@ def home(lang, R):
 {hero_img()}
 <div class="shade" aria-hidden="true"></div>
 <div class="wrap">
-<p class="kick">{E(t["kicker"])} · {E(V3[lang]["mag_issue"])}</p>
+<p class="kick">{E(t["kicker"])}</p>
 <h1><span class="l1"><span>{E(T0["hero_l1"])}</span></span><span class="l2"><span>{E(T0["hero_l2"])}</span></span></h1>
 <p class="slogan">{E(t["slogan"])}</p>
 </div>

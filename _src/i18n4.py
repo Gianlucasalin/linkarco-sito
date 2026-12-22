@@ -73,7 +73,7 @@ ITALIA_SEED = [
 V4 = {
  "it": {
   "nav": [["#notizie", "Notizie"], ["#italia", "L'Italia che sorprende"], ["MAG", "La rivista"], ["#chi", "Chi siamo"]],
-  "kicker": "Il mensile di chi costruisce", "slogan": "Dalle persone all'asset.",
+  "kicker": "Il mensile di chi costruisce", "slogan": "Dalle Persone all'Asset",
   "statement": "Ogni giorno, da qualche parte, si decide di una grande opera. Dietro ogni decisione ci sono persone, capitali e anni di lavoro. LINKARCO racconta come diventano valore.",
   "news_k": "Notizie dal mondo", "news_h": "Ogni mattina, ciò che conta.", "read": "Leggi", "all_news": "Tutte le notizie",
   "it_k": "L'Italia che sorprende", "it_h": "Musei, stadi, alberghi, energia, arte.", "it_p": "Le storie italiane che raccontano un Paese che cambia, scelte ogni mattina.",
@@ -106,7 +106,7 @@ V4 = {
  },
  "en": {
   "nav": [["#notizie", "News"], ["#italia", "Italy surprises"], ["MAG", "The magazine"], ["#chi", "About"]],
-  "kicker": "The monthly for those who build", "slogan": "From people to assets.",
+  "kicker": "The monthly for those who build", "slogan": "From People to Assets",
   "statement": "Every day, somewhere, a decision is made about a great project. Behind each one are people, capital and years of work. LINKARCO tells how they turn into value.",
   "news_k": "News from the world", "news_h": "Every morning, what matters.", "read": "Read", "all_news": "All the news",
   "it_k": "Italy surprises", "it_h": "Museums, stadiums, hotels, energy, art.", "it_p": "Italian stories that show a country in motion, chosen every morning.",
@@ -139,7 +139,7 @@ V4 = {
  },
  "fr": {
   "nav": [["#notizie", "Actualité"], ["#italia", "L'Italie qui surprend"], ["MAG", "Le magazine"], ["#chi", "À propos"]],
-  "kicker": "Le mensuel de ceux qui construisent", "slogan": "Des personnes aux actifs.",
+  "kicker": "Le mensuel de ceux qui construisent", "slogan": "Des Personnes aux Actifs",
   "statement": "Chaque jour, quelque part, on décide d'un grand ouvrage. Derrière chaque décision, il y a des personnes, des capitaux et des années de travail. LINKARCO raconte comment ils deviennent valeur.",
   "news_k": "L'actualité du monde", "news_h": "Chaque matin, ce qui compte.", "read": "Lire", "all_news": "Toute l'actualité",
   "it_k": "L'Italie qui surprend", "it_h": "Musées, stades, hôtels, énergie, art.", "it_p": "Des histoires italiennes qui montrent un pays en mouvement, choisies chaque matin.",
@@ -172,7 +172,7 @@ V4 = {
  },
  "de": {
   "nav": [["#notizie", "Nachrichten"], ["#italia", "Italien überrascht"], ["MAG", "Das Magazin"], ["#chi", "Über uns"]],
-  "kicker": "Das Monatsmagazin für alle, die bauen", "slogan": "Von Menschen zu Werten.",
+  "kicker": "Das Monatsmagazin für alle, die bauen", "slogan": "Von Menschen zu Werten",
   "statement": "Jeden Tag wird irgendwo über ein großes Bauwerk entschieden. Hinter jeder Entscheidung stehen Menschen, Kapital und Jahre der Arbeit. LINKARCO erzählt, wie daraus Werte werden.",
   "news_k": "Nachrichten aus aller Welt", "news_h": "Jeden Morgen, was zählt.", "read": "Lesen", "all_news": "Alle Nachrichten",
   "it_k": "Italien überrascht", "it_h": "Museen, Stadien, Hotels, Energie, Kunst.", "it_p": "Italienische Geschichten über ein Land im Wandel, jeden Morgen ausgewählt.",
