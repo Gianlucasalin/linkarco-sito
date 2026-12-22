@@ -1,5 +1,5 @@
 // LINKARCO · Worker di Cloudflare: serve il sito, aggiunge le protezioni, le notizie del giorno e le fotografie.
-import { home, archive, fmtDate } from './render.mjs';
+import { news, italia, archive, article, findItem, fmtDate, esc } from './render.mjs';
 
 const BASE = 'https://raw.githubusercontent.com/Gianlucasalin/linkarco-sito/';
 let ORIGIN = BASE + 'cloudflare';
@@ -88,11 +88,63 @@ async function photo(key, w) {
   return secure(new Response(r.body, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=2592000, immutable' } }));
 }
 
+async function articlePage(env, path, id, request) {
+  const L = await i18n();
+  const prefix = path.slice(0, path.length - id.length - 1);
+  const lang = L.ARTS[prefix];
+  if (!lang) return null;
+  const latest = (await kvNews(env, 'latest')) || {};
+  const arch = (await kvNews(env, 'archive')) || {};
+  const it = findItem([latest.items, latest.italia, arch.items], id);
+  if (!it) return null;
+  const tpl = await origin(L.ART[lang] + '_/', request);
+  if (!tpl.ok) return null;
+  const loc = it[lang] || it.en || {};
+  const html = article(L, it, lang, latest.items || []);
+  const canon = `https://www.linkarco.com${path}`;
+  const rw = new HTMLRewriter()
+    .on('title', { element(el) { el.setInnerContent(`${loc.title || ''} · LINKARCO`); } })
+    .on('meta[name="description"]', { element(el) { el.setAttribute('content', loc.text || ''); } })
+    .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', loc.title || ''); } })
+    .on('meta[property="og:description"]', { element(el) { el.setAttribute('content', loc.text || ''); } })
+    .on('meta[property="og:url"]', { element(el) { el.setAttribute('content', canon); } })
+    .on('link[rel="canonical"]', { element(el) { el.setAttribute('href', canon); } })
+    .on('#lk-article', { element(el) { el.setInnerContent(html, { html: true }); } });
+  return secure(rw.transform(tpl.resp), { 'Cache-Control': 'public, max-age=600', Vary: 'Cookie' });
+}
+
+async function sha256(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+
+async function subscribe(request, env, url) {
+  let lang = 'it', ok = false;
+  try {
+    const o = request.headers.get('Origin');
+    const len = +(request.headers.get('Content-Length') || 0);
+    if ((!o || new URL(o).host === url.host) && len < 4000) {
+      const f = await request.formData();
+      lang = ['it', 'en', 'fr', 'de'].includes(f.get('lang')) ? f.get('lang') : 'it';
+      const email = String(f.get('email') || '').trim().toLowerCase();
+      const valid = /^[^\s@<>"']{1,64}@[a-z0-9.-]{1,180}\.[a-z]{2,24}$/.test(email) && email.length <= 160;
+      if (valid && f.get('consent') === '1' && !f.get('website') && env.NEWS) {
+        const key = 'sub:' + (await sha256(email));
+        const prev = await env.NEWS.get(key);
+        if (!prev) await env.NEWS.put(key, JSON.stringify({ email, lang, consent: true, ts: new Date().toISOString(), country: (request.cf && request.cf.country) || '' }));
+        ok = true;
+      }
+    }
+  } catch (e) { ok = false; }
+  return secure(new Response(null, { status: 303, headers: { Location: `${LANG_PATH[lang]}?iscritto=${ok ? 1 : 0}#iscriviti`, 'Cache-Control': 'no-store' } }));
+}
+
 export default {
   async fetch(request, env) {
     ORIGIN = BASE + (/^[0-9a-f]{40}$/.test(env.REF || '') ? env.REF : 'cloudflare');
     const url = new URL(request.url);
     if (url.hostname === 'linkarco.com') { url.hostname = 'www.linkarco.com'; return Response.redirect(url.toString(), 301); }
+    if (request.method === 'POST' && url.pathname === '/iscrizione') return subscribe(request, env, url);
     if (!['GET', 'HEAD'].includes(request.method)) return secure(new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } }));
     let path;
     try { path = decodeURIComponent(url.pathname); } catch (e) { return secure(new Response('Bad request', { status: 400 })); }
@@ -114,6 +166,9 @@ export default {
       if (data) return secure(new Response(JSON.stringify(data), { headers: { 'Content-Type': TYPES.json, 'Cache-Control': 'public, max-age=300' } }));
     }
 
+    const art = /^(\/(?:en|fr|de))?\/(notizie|news|actualites|nachrichten)\/([a-z0-9]{6,12})\/$/.exec(path);
+    if (art) { const r = await articlePage(env, path, art[3], request); if (r) return r; }
+
     const { resp, ext, ok } = await origin(path, request);
     if (!ok) {
       const nf = await origin('/404.html', request);
@@ -130,11 +185,10 @@ export default {
         if (data) {
           let rw = new HTMLRewriter().on('#lk-updated', { element(el) { el.setInnerContent(`${L.T[lang].updated} ${fmtDate(L, data.updated, lang)}`); } });
           if (homeLang) {
-            const H = home(L, data, lang);
-            rw = rw.on('#lk-top', { element(el) { el.setInnerContent(H.top, { html: true }); } })
-                   .on('#lk-groups', { element(el) { el.setInnerContent(H.groups, { html: true }); } })
-                   .on('#lk-dots', { element(el) { el.setInnerContent(H.dots, { html: true }); } })
-                   .on('#lk-mapnote', { element(el) { el.setInnerContent(H.count); } });
+            const N = news(L, data, lang);
+            const I = Array.isArray(data.italia) && data.italia.length ? italia(L, data.italia, lang) : '';
+            rw = rw.on('#lk-news', { element(el) { el.setInnerContent(N, { html: true }); } });
+            if (I) rw = rw.on('#lk-italia', { element(el) { el.setInnerContent(I, { html: true }); } });
           } else {
             const A = archive(L, data, lang);
             rw = rw.on('#lk-archive', { element(el) { el.setInnerContent(A, { html: true }); } });
