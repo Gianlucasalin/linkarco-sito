@@ -155,6 +155,8 @@ section{padding:110px 0}
 .italy .meta{color:var(--a70)}
 .italy .shead{border-color:var(--a50)}
 .italy-row{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.italy-row:has(>:nth-child(5)){grid-template-columns:repeat(3,1fr)}
+.italy-row:has(>:nth-child(5)) .story.italy .ph{aspect-ratio:3/2}
 .story.italy{border-color:var(--a15);background:rgba(14,14,14,.18)}
 .story.italy h3{color:var(--avorio);font-size:21px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:3.6em}
 .story.italy .tag{color:var(--oro-c)}
@@ -408,7 +410,7 @@ section{padding:110px 0}
  .nav{display:none}.top .langs{display:none}.menu{display:block;margin-left:auto}.menu .langs{display:flex}
  .top-grid{grid-template-columns:1fr}.mids{grid-template-rows:none;grid-template-columns:1fr 1fr}
  .cards,.cards.c3,.cards.c5{grid-template-columns:1fr 1fr}.art-more .cards{grid-template-columns:1fr 1fr}
- .italy-row{grid-template-columns:repeat(4,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none}
+ .italy-row,.italy-row:has(>:nth-child(5)){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none}
  .italy-row::-webkit-scrollbar{display:none}.italy-row .story{scroll-snap-align:start}
  .feat{grid-template-columns:1fr;gap:34px}.ftxt{position:static}
  .mt-grid,.mh-grid,.subgrid,.about-grid,.ed-grid{grid-template-columns:1fr;gap:44px}
@@ -427,7 +429,7 @@ section{padding:110px 0}
  .statement{height:170vh}
  .shead{flex-direction:column;align-items:flex-start;gap:12px}.shead .meta{text-align:left}
  .mids,.cards,.cards.c1,.cards.c2,.cards.c3,.cards.c5,.art-more .cards,.factgrid,.factgrid.three,.films{grid-template-columns:1fr}
- .italy-row{grid-template-columns:repeat(4,84%)}
+ .italy-row,.italy-row:has(>:nth-child(5)){grid-auto-columns:84%}
  .shelf{grid-template-columns:1fr 1fr;gap:20px}
  .dots-row{grid-template-columns:1fr auto;gap:8px}.dots-row .ten,.dots-row .hundred{grid-column:1/-1;order:3}
  .stats3{grid-template-columns:1fr}

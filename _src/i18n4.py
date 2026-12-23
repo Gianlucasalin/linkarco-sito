@@ -11,6 +11,9 @@ CATEGORY_EXTRA = {
     "art": {"it": "Arte", "en": "Art", "fr": "Art", "de": "Kunst"},
     "heritage": {"it": "Monumenti", "en": "Heritage", "fr": "Patrimoine", "de": "Denkmäler"},
     "renewables": {"it": "Rinnovabili", "en": "Renewables", "fr": "Renouvelables", "de": "Erneuerbare"},
+    "office": {"it": "Uffici e terziario", "en": "Offices", "fr": "Bureaux", "de": "Büros"},
+    "industrial": {"it": "Logistica e industria", "en": "Logistics and industry", "fr": "Logistique et industrie", "de": "Logistik und Industrie"},
+    "regeneration": {"it": "Rigenerazione urbana", "en": "Urban regeneration", "fr": "Régénération urbaine", "de": "Stadterneuerung"},
 }
 
 PHOTOS_EXTRA = {
@@ -22,9 +25,16 @@ PHOTOS_EXTRA = {
     "stadio-notte": "photo-1679391029864-d46f366a456b",
     "campo-sportivo": "photo-1546717003-caee5f93a9db",
     "ospedale": "photo-1626315869436-d6781ba69d6e",
+    "torre-uffici": "photo-1690357737706-b421b193048a",
+    "uffici-verdi": "photo-1618764889351-5395c1ea8a26",
+    "logistica": "photo-1772305336606-989a457ffbae",
+    "magazzino": "photo-1627309366653-2dedc084cdf1",
+    "ex-fabbrica": "photo-1565610222536-ef125c59da2e",
+    "ex-fabbrica-strada": "photo-1776106518995-325864da32cc",
 }
 CAT_PHOTO_EXTRA = {"culture": ["museo", "arte", "firenze"], "sport": ["stadio-notte", "campo-sportivo", "stadio"], "hospitality": ["albergo", "venezia"],
-                   "health": ["ospedale"], "art": ["arte", "museo"], "heritage": ["colosseo", "firenze", "roma-ponte"], "renewables": ["solare", "eolico"]}
+                   "health": ["ospedale"], "art": ["arte", "museo"], "heritage": ["colosseo", "firenze", "roma-ponte"], "renewables": ["solare", "eolico"],
+                   "office": ["torre-uffici", "uffici-verdi", "uffici"], "industrial": ["logistica", "magazzino"], "regeneration": ["ex-fabbrica", "ex-fabbrica-strada"]}
 
 # Le notizie curiose dall'Italia con cui il sito parte (poi le aggiorna la redazione ogni mattina).
 ITALIA_SEED = [
@@ -76,7 +86,7 @@ V4 = {
   "kicker": "Il mensile di chi costruisce", "slogan": "Dalle Persone all'Asset",
   "statement": "Ogni giorno, da qualche parte, si decide di una grande opera. Dietro ogni decisione ci sono persone, capitali e anni di lavoro. LINKARCO racconta come diventano valore.",
   "news_k": "Notizie dal mondo", "news_h": "Ogni mattina, ciò che conta.", "read": "Leggi", "all_news": "Tutte le notizie",
-  "it_k": "L'Italia che sorprende", "it_h": "Musei, stadi, alberghi, energia, arte.", "it_p": "Le storie italiane che raccontano un Paese che cambia, scelte ogni mattina.",
+  "it_k": "L'Italia che sorprende", "it_h": "Luoghi, opere e investimenti che rinnovano il Paese.", "it_p": "Ogni mattina, le storie italiane che raccontano un Paese che cambia.",
   "mag_k": "La rivista", "mag_open": "Sfoglia online", "mag_all": "Tutti i numeri", "mag_articles": "Leggi gli articoli",
   "sub_k": "Iscriviti", "sub_h": "LINKARCO, ogni mese nella tua casella.", "sub_p": "Un'email al mese, il martedì di metà mese, con il nuovo numero. Niente pubblicità.",
   "sub_ph": "La tua email", "sub_btn": "Iscriviti", "sub_consent": "Acconsento a ricevere LINKARCO via email, come descritto nell'informativa privacy.",
@@ -109,7 +119,7 @@ V4 = {
   "kicker": "The monthly for those who build", "slogan": "From People to Assets",
   "statement": "Every day, somewhere, a decision is made about a great project. Behind each one are people, capital and years of work. LINKARCO tells how they turn into value.",
   "news_k": "News from the world", "news_h": "Every morning, what matters.", "read": "Read", "all_news": "All the news",
-  "it_k": "Italy surprises", "it_h": "Museums, stadiums, hotels, energy, art.", "it_p": "Italian stories that show a country in motion, chosen every morning.",
+  "it_k": "Italy surprises", "it_h": "The places, works and investments renewing the country.", "it_p": "Every morning, the Italian stories of a country in motion.",
   "mag_k": "The magazine", "mag_open": "Read online", "mag_all": "All issues", "mag_articles": "Read the articles",
   "sub_k": "Subscribe", "sub_h": "LINKARCO, in your inbox every month.", "sub_p": "One email a month, on the Tuesday mid-month, with the new issue. No advertising.",
   "sub_ph": "Your email", "sub_btn": "Subscribe", "sub_consent": "I agree to receive LINKARCO by email, as described in the privacy notice.",
@@ -142,7 +152,7 @@ V4 = {
   "kicker": "Le mensuel de ceux qui construisent", "slogan": "Des Personnes aux Actifs",
   "statement": "Chaque jour, quelque part, on décide d'un grand ouvrage. Derrière chaque décision, il y a des personnes, des capitaux et des années de travail. LINKARCO raconte comment ils deviennent valeur.",
   "news_k": "L'actualité du monde", "news_h": "Chaque matin, ce qui compte.", "read": "Lire", "all_news": "Toute l'actualité",
-  "it_k": "L'Italie qui surprend", "it_h": "Musées, stades, hôtels, énergie, art.", "it_p": "Des histoires italiennes qui montrent un pays en mouvement, choisies chaque matin.",
+  "it_k": "L'Italie qui surprend", "it_h": "Les lieux, les ouvrages et les investissements qui renouvellent le pays.", "it_p": "Chaque matin, les histoires italiennes d’un pays en mouvement.",
   "mag_k": "Le magazine", "mag_open": "Feuilleter en ligne", "mag_all": "Tous les numéros", "mag_articles": "Lire les articles",
   "sub_k": "S'abonner", "sub_h": "LINKARCO, chaque mois dans votre boîte.", "sub_p": "Un e-mail par mois, le mardi du milieu du mois, avec le nouveau numéro. Sans publicité.",
   "sub_ph": "Votre e-mail", "sub_btn": "S'abonner", "sub_consent": "J'accepte de recevoir LINKARCO par e-mail, comme décrit dans la politique de confidentialité.",
@@ -175,7 +185,7 @@ V4 = {
   "kicker": "Das Monatsmagazin für alle, die bauen", "slogan": "Von Menschen zu Werten",
   "statement": "Jeden Tag wird irgendwo über ein großes Bauwerk entschieden. Hinter jeder Entscheidung stehen Menschen, Kapital und Jahre der Arbeit. LINKARCO erzählt, wie daraus Werte werden.",
   "news_k": "Nachrichten aus aller Welt", "news_h": "Jeden Morgen, was zählt.", "read": "Lesen", "all_news": "Alle Nachrichten",
-  "it_k": "Italien überrascht", "it_h": "Museen, Stadien, Hotels, Energie, Kunst.", "it_p": "Italienische Geschichten über ein Land im Wandel, jeden Morgen ausgewählt.",
+  "it_k": "Italien überrascht", "it_h": "Orte, Bauwerke und Investitionen, die das Land erneuern.", "it_p": "Jeden Morgen die italienischen Geschichten eines Landes im Wandel.",
   "mag_k": "Das Magazin", "mag_open": "Online blättern", "mag_all": "Alle Ausgaben", "mag_articles": "Die Artikel lesen",
   "sub_k": "Abonnieren", "sub_h": "LINKARCO, jeden Monat in Ihrem Postfach.", "sub_p": "Eine E-Mail im Monat, am Dienstag in der Monatsmitte, mit der neuen Ausgabe. Keine Werbung.",
   "sub_ph": "Ihre E-Mail", "sub_btn": "Abonnieren", "sub_consent": "Ich möchte LINKARCO per E-Mail erhalten, wie in der Datenschutzerklärung beschrieben.",

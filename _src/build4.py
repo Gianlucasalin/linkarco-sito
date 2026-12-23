@@ -17,7 +17,7 @@ NEWS.setdefault("italia", ITALIA_SEED)
 PHOTOS = json.load(open(os.path.join(SRC, "photos.json")))
 PHOTOS.update(PHOTOS_EXTRA)
 E = lambda s: html.escape(str(s), quote=True)
-V = "4"
+V = "4.1"
 for l in LANGS:
     T[l].update(EXTRA[l])
 CATS = dict(CATEGORY); CATS.update(CATEGORY_EXTRA)
