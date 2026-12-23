@@ -1,5 +1,5 @@
 // LINKARCO · Worker di Cloudflare: serve il sito, aggiunge le protezioni, le notizie del giorno e le fotografie.
-import { news, italia, archive, article, findItem, fmtDate, esc } from './render.mjs';
+import { news, italia, archive, article, findItem, fmtDate, esc, idxEntry } from './render.mjs';
 
 const BASE = 'https://raw.githubusercontent.com/Gianlucasalin/linkarco-sito/';
 let ORIGIN = BASE + 'cloudflare';
@@ -95,7 +95,9 @@ async function articlePage(env, path, id, request) {
   if (!lang) return null;
   const latest = (await kvNews(env, 'latest')) || {};
   const arch = (await kvNews(env, 'archive')) || {};
-  const it = findItem([latest.items, latest.italia, arch.items], id);
+  let it = findItem([latest.items, latest.italia, arch.items], id);
+  // Le notizie più vecchie di trenta giorni restano nell'archivio permanente, una chiave per articolo.
+  if (!it && env.NEWS) { try { it = await env.NEWS.get('art:' + id, 'json'); } catch (e) { it = null; } }
   if (!it) return null;
   const tpl = await origin(L.ART[lang] + '_/', request);
   if (!tpl.ok) return null;
@@ -155,6 +157,12 @@ export default {
 
     if (!path.endsWith('/') && !/\.[a-z0-9]{2,5}$/i.test(path)) { url.pathname = path + '/'; return Response.redirect(url.toString(), 301); }
 
+    if (/^\/((en|fr|de)\/)?(mondo|world|monde|welt)\/$/.test(path)) {
+      const L = await i18n();
+      const to = (L.OLD_WORLD || {})[path];
+      if (to) return secure(new Response(null, { status: 301, headers: { Location: to + url.search, 'Cache-Control': 'public, max-age=86400' } }));
+    }
+
     // Chi arriva sulla prima pagina vede la lingua del Paese in cui si trova (o quella scelta).
     if (path === '/' && !url.searchParams.has('lang') && !BOTS.test(request.headers.get('User-Agent') || '')) {
       const lang = langFor(request);
@@ -164,6 +172,20 @@ export default {
     if (path === '/news/latest.json' || path === '/news/archive.json') {
       const data = await kvNews(env, path.includes('archive') ? 'archive' : 'latest');
       if (data) return secure(new Response(JSON.stringify(data), { headers: { 'Content-Type': TYPES.json, 'Cache-Control': 'public, max-age=300' } }));
+    }
+
+    // L'indice dell'archivio per la ricerca, in una lingua: servito così com'è, senza rielaborarlo.
+    const ix = /^\/news\/index-(it|en|fr|de)\.json$/.exec(path);
+    if (ix) {
+      const hdr = { 'Content-Type': TYPES.json, 'Cache-Control': 'public, max-age=300' };
+      if (env.NEWS) {
+        const raw = await env.NEWS.get('idx:' + ix[1], 'stream');
+        if (raw) return secure(new Response(raw, { headers: hdr }));
+        const L = await i18n();
+        const a = (await kvNews(env, 'archive')) || (await kvNews(env, 'latest')) || { items: [] };
+        return secure(new Response(JSON.stringify({ updated: a.updated || '', items: (a.items || []).map((it) => idxEntry(L, it, ix[1])) }), { headers: hdr }));
+      }
+      return secure(new Response('{"items":[]}', { headers: hdr }));
     }
 
     const art = /^(\/(?:en|fr|de))?\/(notizie|news|actualites|nachrichten)\/([a-z0-9]{6,12})\/$/.exec(path);

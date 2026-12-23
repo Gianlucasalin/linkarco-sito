@@ -128,3 +128,129 @@
     }
   });
 })();
+
+// Archivio: ricerca istantanea, argomenti, area e periodo. Tutto avviene nel browser, nessun dato esce dalla pagina.
+(function () {
+  var d = document, w = window;
+  function ready(fn) { if (d.readyState !== 'loading') fn(); else d.addEventListener('DOMContentLoaded', fn); }
+  ready(function () {
+    var cfgEl = d.getElementById('lk-arch-cfg'), list = d.getElementById('lk-archive');
+    if (!cfgEl || !list) return;
+    var C; try { C = JSON.parse(cfgEl.textContent); } catch (e) { return; }
+    var T = C.tx, PAGE = 30;
+    var form = d.querySelector('.afilters'), q = d.getElementById('aq'), sel = d.getElementById('am');
+    var clear = d.querySelector('.aclear'), count = d.querySelector('.acount');
+    var none = d.querySelector('.anone'), moreW = d.querySelector('.amore-w'), more = d.querySelector('.amore');
+    var topicOf = {}; C.topics.forEach(function (t) { t[1].forEach(function (c) { topicOf[c] = t[0]; }); });
+    var topicName = {}; C.topics.forEach(function (t) { topicName[t[0]] = t[2]; });
+    var photos = {}; C.photos.forEach(function (k) { photos[k] = 1; });
+    var S = { q: '', t: '', a: '', m: '' }, all = [], shown = PAGE, timer = null;
+
+    var fold = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var cname = function (k) { return C.countries[k] || C.countries.WORLD || k; };
+    var isIt = function (e) { return e.k === 'IT' || e.s === 'i'; };
+
+    // Evidenzia le parole cercate, senza badare ad accenti e maiuscole.
+    function mark(text, terms) {
+      text = String(text || '');
+      if (!terms.length) return esc(text);
+      var f = fold(text), hits = [];
+      terms.forEach(function (t) { var i = 0; while (t && (i = f.indexOf(t, i)) > -1) { hits.push([i, i + t.length]); i += t.length; } });
+      if (!hits.length) return esc(text);
+      hits.sort(function (a, b) { return a[0] - b[0]; });
+      var out = '', pos = 0;
+      hits.forEach(function (h) { if (h[0] < pos) return; out += esc(text.slice(pos, h[0])) + '<mark>' + esc(text.slice(h[0], h[1])) + '</mark>'; pos = h[1]; });
+      return out + esc(text.slice(pos));
+    }
+
+    function row(e, terms) {
+      var href = C.art + e.id + '/';
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.d || '');
+      var date = m ? '<time class="adate" datetime="' + e.d + '"><b>' + (+m[3]) + '</b><span>' + esc(C.months[+m[2] - 1]) + '</span></time>' : '<span class="adate"></span>';
+      var key = e.img && photos[e.img] ? e.img : (C.catphoto[e.c] || 'cantiere');
+      var ph = '/ph/' + encodeURIComponent(key) + '/';
+      return '<article class="arow">' + date + '<div class="atx"><p class="tag">' + esc(isIt(e) ? cname('IT') : cname(e.k)) + ' · ' + esc(C.cats[e.c] || '') + '</p>' +
+        '<h3><a href="' + href + '">' + mark(e.t, terms) + '</a></h3><p class="ax">' + mark(e.x, terms) + '</p><p class="meta">' + mark(e.src, terms) + '</p></div>' +
+        '<a class="aph" href="' + href + '" tabindex="-1" aria-hidden="true"><img src="' + ph + '480.jpg" srcset="' + ph + '480.jpg 480w, ' + ph + '800.jpg 800w" sizes="(max-width: 700px) 30vw, 220px" alt="" width="480" height="320" loading="lazy" decoding="async"></a></article>';
+    }
+
+    function monthLabel(k) { var m = /^(\d{4})-(\d{2})$/.exec(k); return m ? C.months[+m[2] - 1] + ' ' + m[1] : C.undated; }
+    function plural(n) { return n === 1 ? T.count1 : T.countN; }
+
+    function filtered() {
+      var terms = fold(S.q).split(/\s+/).filter(function (t) { return t.length > 1; });
+      var res = all.filter(function (e) {
+        if (S.t && topicOf[e.c] !== S.t) return false;
+        if (S.a === 'it' && !isIt(e)) return false;
+        if (S.a === 'w' && isIt(e)) return false;
+        if (S.m && (e.d || '').slice(0, 7) !== S.m) return false;
+        for (var i = 0; i < terms.length; i++) if (e._f.indexOf(terms[i]) < 0) return false;
+        return true;
+      });
+      return { res: res, terms: terms };
+    }
+
+    function render(keepPage) {
+      if (!keepPage) shown = PAGE;
+      var r = filtered(), res = r.res, html = '', cur = null, n = 0;
+      res.slice(0, shown).forEach(function (e) {
+        var k = (e.d || '').slice(0, 7);
+        if (k !== cur) {
+          if (cur !== null) html += '</div>';
+          cur = k; n = res.filter(function (x) { return (x.d || '').slice(0, 7) === k; }).length;
+          html += '<div class="amg" data-m="' + esc(k) + '"><h2 class="amh"><span>' + esc(monthLabel(k)) + '</span><i>' + n + ' ' + esc(plural(n)) + '</i></h2>';
+        }
+        html += row(e, r.terms);
+      });
+      if (cur !== null) html += '</div>';
+      list.innerHTML = html;
+      count.innerHTML = '<b>' + res.length.toLocaleString(C.lang === 'en' ? 'en-GB' : C.lang) + '</b>' + esc(plural(res.length));
+      none.hidden = res.length > 0;
+      moreW.hidden = res.length <= shown;
+      clear.hidden = !S.q;
+      list.querySelectorAll('.aph img').forEach(function (im) { im.addEventListener('error', function () { if (!/\/cantiere\//.test(im.src)) { im.removeAttribute('srcset'); im.src = '/ph/cantiere/480.jpg'; } }, { once: true }); });
+    }
+
+    function syncUrl() {
+      var p = new URLSearchParams();
+      if (S.q) p.set('q', S.q); if (S.t) p.set('t', S.t); if (S.a) p.set('a', S.a); if (S.m) p.set('m', S.m);
+      var s = p.toString();
+      try { history.replaceState(null, '', location.pathname + (s ? '?' + s : '')); } catch (e) {}
+    }
+    function press(group, attr, val) { form.querySelectorAll(group + ' button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === val)); }); }
+    function apply() { press('.atopics', 'data-t', S.t); press('.aarea', 'data-a', S.a); q.value = S.q; sel.value = S.m; syncUrl(); render(); }
+
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
+    q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { S.q = q.value.trim().slice(0, 80); syncUrl(); render(); }, 140); });
+    clear.addEventListener('click', function () { S.q = ''; apply(); q.focus(); });
+    form.querySelectorAll('.atopics button').forEach(function (b) { b.addEventListener('click', function () { S.t = b.getAttribute('data-t'); apply(); }); });
+    form.querySelectorAll('.aarea button').forEach(function (b) { b.addEventListener('click', function () { S.a = b.getAttribute('data-a'); apply(); }); });
+    sel.addEventListener('change', function () { S.m = sel.value; apply(); });
+    more.addEventListener('click', function () { shown += PAGE; render(true); });
+    d.querySelector('.areset').addEventListener('click', function () { S = { q: '', t: '', a: '', m: '' }; apply(); });
+
+    // Stato iniziale dall'indirizzo (per esempio dai collegamenti negli articoli)
+    var P = new URLSearchParams(location.search);
+    S.q = (P.get('q') || '').slice(0, 80);
+    S.t = topicName[P.get('t')] ? P.get('t') : '';
+    S.a = /^(it|w)$/.test(P.get('a') || '') ? P.get('a') : '';
+    S.m = /^\d{4}-\d{2}$/.test(P.get('m') || '') ? P.get('m') : '';
+
+    list.classList.add('loading');
+    count.textContent = T.loading;
+    fetch('/news/index-' + C.lang + '.json', { credentials: 'omit' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (data) {
+      var seen = {};
+      all = (data.items || []).filter(function (e) { if (!e || !e.id || seen[e.id]) return false; seen[e.id] = 1; return true; });
+      all.sort(function (a, b) { return (b.d || '').localeCompare(a.d || ''); });
+      all.forEach(function (e) {
+        var tn = topicName[topicOf[e.c]] || '';
+        e._f = fold([e.t, e.x, e.src, isIt(e) ? cname('IT') : cname(e.k), C.cats[e.c] || '', tn].join(' '));
+      });
+      var months = {}; all.forEach(function (e) { var k = (e.d || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(k)) months[k] = 1; });
+      Object.keys(months).sort().reverse().forEach(function (k) { var o = d.createElement('option'); o.value = k; o.textContent = monthLabel(k); sel.appendChild(o); });
+      list.classList.remove('loading');
+      apply();
+    }).catch(function () { list.classList.remove('loading'); count.textContent = ''; form.querySelector('.abar').hidden = true; });
+  });
+})();

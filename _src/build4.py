@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from i18n import *
 from i18n import EXTRA
 from i18n3 import V3, PHOTO_RULES, COUNTRY_PHOTO, CAT_PHOTO
-from i18n4 import V4, MAG_PATH, ART_PATH, CATEGORY_EXTRA, PHOTOS_EXTRA, CAT_PHOTO_EXTRA, ITALIA_SEED, PRIVACY_SUB
+from i18n4 import V4, V5, ARCH_PATH, TOPICS, MAG_PATH, ART_PATH, CATEGORY_EXTRA, PHOTOS_EXTRA, CAT_PHOTO_EXTRA, ITALIA_SEED, PRIVACY_SUB
 import build3
 from build3 import feature1, feature2, feature3, num, cnt, KEYWORDS, jsonld, alternates, ARROW
 
@@ -17,7 +17,7 @@ NEWS.setdefault("italia", ITALIA_SEED)
 PHOTOS = json.load(open(os.path.join(SRC, "photos.json")))
 PHOTOS.update(PHOTOS_EXTRA)
 E = lambda s: html.escape(str(s), quote=True)
-V = "4.1"
+V = "4.2"
 for l in LANGS:
     T[l].update(EXTRA[l])
 CATS = dict(CATEGORY); CATS.update(CATEGORY_EXTRA)
@@ -29,7 +29,9 @@ def i18n_data():
             "COUNTRY_PHOTO": COUNTRY_PHOTO, "CAT_PHOTO": CATP, "ART": ART_PATH,
             "T": {l: {"source": T[l]["source"], "updated": T[l]["updated"], "undated": V3[l]["undated"], "published": V4[l]["published"],
                       "src": V4[l]["src"], "more": V4[l]["more"], "title": T[l]["title"]} for l in LANGS},
-            "HOMES": {PATH[l]: l for l in LANGS}, "WORLDS": {WORLD_PATH[l]: l for l in LANGS}, "ARTS": {ART_PATH[l]: l for l in LANGS}}
+            "HOMES": {PATH[l]: l for l in LANGS}, "WORLDS": {ARCH_PATH[l]: l for l in LANGS}, "ARTS": {ART_PATH[l]: l for l in LANGS},
+            "ARCH": ARCH_PATH, "OLD_WORLD": {WORLD_PATH[l]: ARCH_PATH[l] for l in LANGS},
+            "TOPICS": [[k, cats, lab] for k, cats, lab in TOPICS]}
 
 def fmt_date(iso, lang):
     try: y, m, d = [int(x) for x in iso.split("-")]
@@ -51,14 +53,14 @@ ICON_IN = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><p
 
 def header(lang, paths, home=False):
     t = V4[lang]
-    def href(h): return MAG_PATH[lang] if h == "MAG" else ((h if home else PATH[lang] + h))
+    def href(h): return MAG_PATH[lang] if h == "MAG" else ARCH_PATH[lang] if h == "ARCH" else ((h if home else PATH[lang] + h))
     links = "".join(f'<a href="{href(h)}">{E(n)}</a>' for h, n in t["nav"])
     return f'''<a class="skip" href="#main">{E(T[lang]["skip"])}</a>
 <header class="top{'' if home else ' solid'}"><div class="wrap">
 <a class="mark" href="{PATH[lang]}">LINKARCO</a>
 <nav class="nav" aria-label="{E(T[lang]["menu"])}">{links}</nav>
 <div class="langs">{langs(lang, paths)}</div>
-<details class="menu"><summary aria-label="{E(T[lang]["menu"])}">{ICON_MENU}</summary><div class="panel">{links}<a href="{WORLD_PATH[lang]}">{E(t["all_news"])}</a><div class="langs">{langs(lang, paths)}</div></div></details>
+<details class="menu"><summary aria-label="{E(T[lang]["menu"])}">{ICON_MENU}</summary><div class="panel">{links}<div class="langs">{langs(lang, paths)}</div></div></details>
 </div></header>'''
 
 def footer(lang):
@@ -68,7 +70,7 @@ def footer(lang):
 <div class="fmark">LINKARCO</div>
 <p class="fslogan">{E(t["slogan"])}</p>
 <div class="social"><a href="mailto:editor@linkarco.com" aria-label="Email · editor@linkarco.com">{ICON_MAIL}</a><a href="https://www.linkedin.com/company/linkarco" rel="noopener" target="_blank" aria-label="LinkedIn">{ICON_IN}</a></div>
-<div class="row"><a href="{PATH[lang]}#notizie">{E(t["nav"][0][1])}</a><a href="{MAG_PATH[lang]}">{E(t["nav"][2][1])}</a><a href="{WORLD_PATH[lang]}">{E(t["all_news"])}</a><a href="{PATH[lang]}privacy/">{E(T0["privacy"])}</a></div>
+<div class="row"><a href="{PATH[lang]}#notizie">{E(t["nav"][0][1])}</a><a href="{MAG_PATH[lang]}">{E(t["nav"][2][1])}</a><a href="{ARCH_PATH[lang]}">{E(V5[lang]["nav_arch"])}</a><a href="{PATH[lang]}privacy/">{E(T0["privacy"])}</a></div>
 <p class="note">{E(T0["rights"])} · {E(V3[lang]["photo_note"])}</p>
 </div></footer>'''
 
@@ -167,7 +169,7 @@ def home(lang, R):
 <div class="wrap">
 <div class="shead rv"><div><p class="kick">{E(t["news_k"])}</p><h2>{E(t["news_h"])}</h2></div><p class="meta" id="lk-updated">{E(updated(lang))}</p></div>
 <div id="lk-news">{R["news"]}</div>
-<p class="more"><a class="btn" href="{WORLD_PATH[lang]}">{E(t["all_news"])}{ARROW}</a></p>
+<p class="more"><a class="btn" href="{ARCH_PATH[lang]}">{E(V5[lang]["nav_arch"])}{ARROW}</a></p>
 </div>
 </section>
 
@@ -227,12 +229,52 @@ def world(lang, R):
 </html>
 '''
 
+ICON_SEARCH = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="1.5"/></svg>'
+
+def archive_page(lang, R):
+    t = V5[lang]
+    cfg = {"lang": lang, "art": ART_PATH[lang], "months": MONTHS[lang], "undated": V3[lang]["undated"],
+           "topics": [[k, cats, lab[lang]] for k, cats, lab in TOPICS],
+           "cats": {k: v[lang] for k, v in CATS.items()}, "countries": {k: v[lang] for k, v in COUNTRY.items()},
+           "catphoto": {k: v[0] for k, v in CATP.items() if v}, "photos": sorted(PHOTOS.keys()), "tx": t}
+    cfg_json = json.dumps(cfg, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    chips = f'<button type="button" data-t="" aria-pressed="true">{E(t["all"])}</button>' + "".join(f'<button type="button" data-t="{k}" aria-pressed="false">{E(lab[lang])}</button>' for k, cats, lab in TOPICS)
+    area = "".join(f'<button type="button" data-a="{v}" aria-pressed="{str(v == "").lower()}">{E(t[n])}</button>' for v, n in (("", "area_all"), ("it", "area_it"), ("w", "area_world")))
+    return head(lang, t["arch_title"], t["arch_desc"], SITE + ARCH_PATH[lang], ARCH_PATH) + f'''
+<body class="page-light archive-page">
+{header(lang, ARCH_PATH)}
+<main id="main">
+<section class="page-head arch-head"><div class="wrap">
+<p class="kick">{E(t["arch_k"])}</p>
+<h1>{E(t["arch_h"])}</h1>
+<p class="lead">{E(t["arch_p"])}</p>
+<p class="meta" id="lk-updated">{E(updated(lang))}</p>
+</div></section>
+<section class="arch"><div class="wrap">
+<form class="afilters" role="search" action="{ARCH_PATH[lang]}" method="get">
+<div class="asearch">{ICON_SEARCH}<input type="search" id="aq" name="q" maxlength="80" autocomplete="off" spellcheck="false" placeholder="{E(t["q_ph"])}" aria-label="{E(t["q_label"])}"><button type="button" class="aclear" aria-label="{E(t["reset"])}" hidden>×</button></div>
+<div class="atopics" role="group" aria-label="{E(t["topic"])}">{chips}</div>
+<div class="abar"><div class="aarea" role="group" aria-label="{E(t["area"])}">{area}</div>
+<label class="aper"><span>{E(t["period"])}</span><select id="am" name="m"><option value="">{E(t["all_months"])}</option></select></label>
+<p class="acount" aria-live="polite"></p></div>
+</form>
+<div id="lk-archive" class="alist">{R["archive"]}</div>
+<div class="anone" hidden><p>{E(t["none"])}</p><button type="button" class="btn areset">{E(t["reset"])}</button></div>
+<p class="more amore-w" hidden><button type="button" class="btn amore">{E(t["more_rows"])}</button></p>
+</div></section>
+<script type="application/json" id="lk-arch-cfg">{cfg_json}</script>
+</main>
+{footer(lang)}
+</body>
+</html>
+'''
+
 def article_page(lang, body, title, desc, url):
     return head(lang, f"{title} · LINKARCO", desc, url, None) + f'''
 <body class="page-light art">
 {header(lang, PATH)}
 <main id="main"><div id="lk-article">{body}</div>
-<p class="more"><a class="btn" href="{WORLD_PATH[lang]}">{E(V4[lang]["back"])}</a></p>
+<p class="more"><a class="btn" href="{ARCH_PATH[lang]}">{E(V5[lang]["nav_arch"])}</a></p>
 </main>
 {footer(lang)}
 </body>
@@ -372,7 +414,7 @@ def write(rel, s):
 
 def sitemap():
     today = NEWS["updated"]; urls = []
-    groups = [(PATH, "daily", "1.0"), (WORLD_PATH, "daily", "0.9"), (mag_paths(), "monthly", "0.9"), (mag_paths("n0/"), "monthly", "0.8"), (mag_paths("n0/sfoglia/"), "monthly", "0.6"), ({l: PATH[l] + "privacy/" for l in LANGS}, "yearly", "0.2")]
+    groups = [(PATH, "daily", "1.0"), (ARCH_PATH, "daily", "0.9"), (mag_paths(), "monthly", "0.9"), (mag_paths("n0/"), "monthly", "0.8"), (mag_paths("n0/sfoglia/"), "monthly", "0.6"), ({l: PATH[l] + "privacy/" for l in LANGS}, "yearly", "0.2")]
     for paths, freq, pr in groups:
         for l in LANGS:
             alts = "".join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{SITE}{paths[a]}"/>' for a in LANGS) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{paths["en"]}"/>'
@@ -391,7 +433,7 @@ if __name__ == "__main__":
     RR = json.loads(out.stdout)
     for l in LANGS:
         write(os.path.join(PATH[l].strip("/"), "index.html"), home(l, RR[l]))
-        write(os.path.join(WORLD_PATH[l].strip("/"), "index.html"), world(l, RR[l]))
+        write(os.path.join(ARCH_PATH[l].strip("/"), "index.html"), archive_page(l, RR[l]))
         write(os.path.join(PATH[l].strip("/"), "privacy", "index.html"), privacy(l))
         write(os.path.join(MAG_PATH[l].strip("/"), "index.html"), magazine(l))
         write(os.path.join(MAG_PATH[l].strip("/"), "n0", "index.html"), issue(l))

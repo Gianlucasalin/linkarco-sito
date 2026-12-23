@@ -103,7 +103,10 @@ export function article(L, it, lang, related) {
   const date = fmtDate(L, it.date || it.added, lang);
   const T = L.T[lang];
   const body = (Array.isArray(loc.body) && loc.body.length ? loc.body : [loc.text]).map((p) => `<p>${esc(p)}</p>`).join('');
-  const tag = `${esc(cname(L, it.country, lang))} · ${esc(catName(L, it.category, lang))}`;
+  const A = (L.ARCH || {})[lang];
+  const isIt = it.country === 'IT' || it.section === 'italia';
+  const where = esc(cname(L, isIt ? 'IT' : it.country, lang)), what = esc(catName(L, it.category, lang));
+  const tag = A ? `<a href="${A}?a=${isIt ? 'it' : 'w'}">${where}</a> · <a href="${A}?t=${topicOf(L, it.category)}">${what}</a>` : `${where} · ${what}`;
   const more = (related || []).filter((r) => itemId(r) !== itemId(it)).slice(0, 3).map((r) => card(L, r, lang, 'card', used)).join('');
   return `<header class="art-h"><div class="wrap narrow"><p class="tag">${tag}</p><h1>${esc(loc.title)}</h1><p class="lead">${esc(loc.text)}</p><p class="meta">${date ? `${esc(T.published)} ${esc(date)} · ` : ''}${esc(T.src)}: ${esc(it.source)}</p></div></header>` +
     `<figure class="art-ph">${img(ph, '100vw', true)}${kpiHtml(kpi(it, lang), lang)}</figure>` +
@@ -111,15 +114,42 @@ export function article(L, it, lang, related) {
     (more ? `<section class="art-more"><div class="wrap"><h2 class="gh"><span>${esc(T.more)}</span></h2><div class="cards">${more}</div></div></section>` : '');
 }
 
+// L'argomento dell'archivio a cui appartiene una categoria.
+export function topicOf(L, cat) {
+  for (const [k, cats] of (L.TOPICS || [])) if (cats.includes(cat)) return k;
+  return 'city';
+}
+
+// Voce leggera dell'indice dell'archivio, in una lingua.
+export function idxEntry(L, it, lang) {
+  const loc = it[lang] || it.en || {};
+  return { id: itemId(it), d: it.date || it.added || '', k: it.country || '', c: it.category || '', s: it.section === 'italia' ? 'i' : '',
+    img: it.img || '', src: it.source || '', t: loc.title || '', x: loc.text || '' };
+}
+
+// Una riga dell'archivio (la stessa composizione usata dal JavaScript della pagina).
+export function archRow(L, e, lang) {
+  const href = `${L.ART[lang]}${e.id}/`;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.d || '');
+  const date = m ? `<time class="adate" datetime="${e.d}"><b>${+m[3]}</b><span>${esc(L.MONTHS[lang][+m[2] - 1])}</span></time>` : '<span class="adate"></span>';
+  const where = e.k === 'IT' || e.s === 'i' ? cname(L, 'IT', lang) : cname(L, e.k, lang);
+  const key = e.img && L.PHOTOS[e.img] ? e.img : ((L.CAT_PHOTO[e.c] || [])[0] || 'cantiere');
+  const ph = L.PHOTOS[key] || key;
+  return `<article class="arow">${date}<div class="atx"><p class="tag">${esc(where)} · ${esc(catName(L, e.c, lang))}</p><h3><a href="${href}">${esc(e.t)}</a></h3><p class="ax">${esc(e.x)}</p><p class="meta">${esc(e.src)}</p></div>` +
+    `<a class="aph" href="${href}" tabindex="-1" aria-hidden="true"><img src="${photoSrc(ph, 480)}" srcset="${photoSrc(ph, 480)} 480w, ${photoSrc(ph, 800)} 800w" sizes="(max-width: 700px) 30vw, 220px" alt="" width="480" height="320" loading="lazy" decoding="async"></a></article>`;
+}
+
+// L'archivio: per mese, dal più recente.
 export function archive(L, data, lang) {
-  const items = data.items || [];
-  const byDay = new Map();
-  for (const it of items) { const d = it.date || it.added || ''; if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(it); }
-  const days = [...byDay.keys()].sort().reverse();
-  const used = new Set();
-  return days.map((d) => {
-    if (used.size > 40) used.clear();
-    return `<section class="day"><h2 class="gh"><span>${esc(fmtDate(L, d, lang) || L.T[lang].undated)}</span></h2><div class="cards">${byDay.get(d).map((it) => card(L, it, lang, 'card', used)).join('')}</div></section>`;
+  const entries = (data.items || []).map((it) => idxEntry(L, it, lang));
+  const seen = new Set();
+  const rows = entries.filter((e) => (seen.has(e.id) ? false : seen.add(e.id))).sort((a, b) => (b.d || '').localeCompare(a.d || ''));
+  const byMonth = new Map();
+  for (const e of rows) { const k = (e.d || '').slice(0, 7); if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(e); }
+  return [...byMonth.entries()].map(([k, list]) => {
+    const mm = /^(\d{4})-(\d{2})$/.exec(k);
+    const label = mm ? `${L.MONTHS[lang][+mm[2] - 1]} ${mm[1]}` : L.T[lang].undated;
+    return `<div class="amg" data-m="${esc(k)}"><h2 class="amh"><span>${esc(label)}</span></h2>${list.map((e) => archRow(L, e, lang)).join('')}</div>`;
   }).join('');
 }
 

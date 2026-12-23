@@ -82,7 +82,7 @@ ITALIA_SEED = [
 
 V4 = {
  "it": {
-  "nav": [["#notizie", "Notizie"], ["#italia", "L'Italia che sorprende"], ["MAG", "La rivista"], ["#chi", "Chi siamo"]],
+  "nav": [["#notizie", "Notizie"], ["#italia", "L'Italia che sorprende"], ["MAG", "La rivista"], ["ARCH", "Archivio"], ["#chi", "Chi siamo"]],
   "kicker": "Il mensile di chi costruisce", "slogan": "Dalle Persone all'Asset",
   "statement": "Ogni giorno, da qualche parte, si decide di una grande opera. Dietro ogni decisione ci sono persone, capitali e anni di lavoro. LINKARCO racconta come diventano valore.",
   "news_k": "Notizie dal mondo", "news_h": "Ogni mattina, ciò che conta.", "read": "Leggi", "all_news": "Tutte le notizie",
@@ -115,7 +115,7 @@ V4 = {
   "video_k": "Guardare per capire", "video_h": "Le opere, in movimento.",
  },
  "en": {
-  "nav": [["#notizie", "News"], ["#italia", "Italy surprises"], ["MAG", "The magazine"], ["#chi", "About"]],
+  "nav": [["#notizie", "News"], ["#italia", "Italy surprises"], ["MAG", "The magazine"], ["ARCH", "Archive"], ["#chi", "About"]],
   "kicker": "The monthly for those who build", "slogan": "From People to Assets",
   "statement": "Every day, somewhere, a decision is made about a great project. Behind each one are people, capital and years of work. LINKARCO tells how they turn into value.",
   "news_k": "News from the world", "news_h": "Every morning, what matters.", "read": "Read", "all_news": "All the news",
@@ -148,7 +148,7 @@ V4 = {
   "video_k": "See it to understand it", "video_h": "Great works, in motion.",
  },
  "fr": {
-  "nav": [["#notizie", "Actualité"], ["#italia", "L'Italie qui surprend"], ["MAG", "Le magazine"], ["#chi", "À propos"]],
+  "nav": [["#notizie", "Actualité"], ["#italia", "L'Italie qui surprend"], ["MAG", "Le magazine"], ["ARCH", "Archives"], ["#chi", "À propos"]],
   "kicker": "Le mensuel de ceux qui construisent", "slogan": "Des Personnes aux Actifs",
   "statement": "Chaque jour, quelque part, on décide d'un grand ouvrage. Derrière chaque décision, il y a des personnes, des capitaux et des années de travail. LINKARCO raconte comment ils deviennent valeur.",
   "news_k": "L'actualité du monde", "news_h": "Chaque matin, ce qui compte.", "read": "Lire", "all_news": "Toute l'actualité",
@@ -181,7 +181,7 @@ V4 = {
   "video_k": "Voir pour comprendre", "video_h": "Les ouvrages, en mouvement.",
  },
  "de": {
-  "nav": [["#notizie", "Nachrichten"], ["#italia", "Italien überrascht"], ["MAG", "Das Magazin"], ["#chi", "Über uns"]],
+  "nav": [["#notizie", "Nachrichten"], ["#italia", "Italien überrascht"], ["MAG", "Das Magazin"], ["ARCH", "Archiv"], ["#chi", "Über uns"]],
   "kicker": "Das Monatsmagazin für alle, die bauen", "slogan": "Von Menschen zu Werten",
   "statement": "Jeden Tag wird irgendwo über ein großes Bauwerk entschieden. Hinter jeder Entscheidung stehen Menschen, Kapital und Jahre der Arbeit. LINKARCO erzählt, wie daraus Werte werden.",
   "news_k": "Nachrichten aus aller Welt", "news_h": "Jeden Morgen, was zählt.", "read": "Lesen", "all_news": "Alle Nachrichten",
@@ -220,4 +220,62 @@ PRIVACY_SUB = {
  "en": ("Magazine subscription", "If you subscribe, we keep only your email address, language and date of subscription, to send you LINKARCO once a month. We never pass them on. To unsubscribe or ask for your data to be deleted, just write to editor@linkarco.com."),
  "fr": ("Abonnement au magazine", "Si vous vous abonnez, nous conservons uniquement votre adresse e-mail, la langue et la date d'abonnement, pour vous envoyer LINKARCO une fois par mois. Nous ne les cédons à personne. Pour vous désabonner ou demander la suppression de vos données, écrivez simplement à editor@linkarco.com."),
  "de": ("Abonnement des Magazins", "Wenn Sie sich anmelden, speichern wir nur Ihre E-Mail-Adresse, die Sprache und das Anmeldedatum, um Ihnen LINKARCO einmal im Monat zu senden. Wir geben sie an niemanden weiter. Zum Abmelden oder Löschen Ihrer Daten genügt eine E-Mail an editor@linkarco.com."),
+}
+
+# ---- Archivio (v5): percorsi, argomenti e testi ----
+ARCH_PATH = {"it": "/archivio/", "en": "/en/archive/", "fr": "/fr/archives/", "de": "/de/archiv/"}
+
+# Gli argomenti dell'archivio raccolgono le categorie delle notizie.
+TOPICS = [
+    ["infra", ["infrastructure", "rail", "airports", "bridges", "water"],
+     {"it": "Infrastrutture e trasporti", "en": "Infrastructure and transport", "fr": "Infrastructures et transports", "de": "Infrastruktur und Verkehr"}],
+    ["realestate", ["realestate", "office", "industrial", "regeneration", "hospitality"],
+     {"it": "Real estate", "en": "Real estate", "fr": "Immobilier", "de": "Immobilien"}],
+    ["city", ["cities", "buildings"],
+     {"it": "Città e architettura", "en": "Cities and architecture", "fr": "Villes et architecture", "de": "Städte und Architektur"}],
+    ["energy", ["energy", "renewables"],
+     {"it": "Energia", "en": "Energy", "fr": "Énergie", "de": "Energie"}],
+    ["tech", ["technology"],
+     {"it": "Tecnologia", "en": "Technology", "fr": "Technologie", "de": "Technologie"}],
+    ["pm", ["pm", "safety"],
+     {"it": "Project management e sicurezza", "en": "Project management and safety", "fr": "Gestion de projet et sécurité", "de": "Projektmanagement und Sicherheit"}],
+    ["culture", ["culture", "art", "heritage"],
+     {"it": "Cultura e patrimonio", "en": "Culture and heritage", "fr": "Culture et patrimoine", "de": "Kultur und Erbe"}],
+    ["sport", ["sport", "health"],
+     {"it": "Sport e salute", "en": "Sport and health", "fr": "Sport et santé", "de": "Sport und Gesundheit"}],
+]
+
+V5 = {
+ "it": {"nav_arch": "Archivio", "arch_title": "Archivio delle notizie · LINKARCO",
+        "arch_desc": "Tutte le notizie pubblicate da LINKARCO, dal mondo e dall'Italia, ordinate per data e per argomento, con la ricerca.",
+        "arch_k": "Archivio", "arch_h": "Ogni notizia, al suo posto.",
+        "arch_p": "Tutto ciò che LINKARCO ha raccontato resta qui, in ordine di data. Cercate un'opera, una città o un'azienda, oppure scegliete un argomento e un periodo.",
+        "q_label": "Cerca nell'archivio", "q_ph": "Un'opera, una città, un'azienda…", "topic": "Argomento", "all": "Tutti",
+        "area": "Area", "area_all": "Ovunque", "area_it": "Italia", "area_world": "Mondo", "period": "Periodo", "all_months": "Tutti i mesi",
+        "count1": "notizia", "countN": "notizie", "none": "Nessuna notizia corrisponde alla ricerca.", "reset": "Azzera i filtri",
+        "more_rows": "Mostra altre notizie", "loading": "Carico l'archivio…", "filters": "Filtri"},
+ "en": {"nav_arch": "Archive", "arch_title": "News archive · LINKARCO",
+        "arch_desc": "Every story published by LINKARCO, from around the world and from Italy, ordered by date and by topic, with search.",
+        "arch_k": "Archive", "arch_h": "Every story, in its place.",
+        "arch_p": "Everything LINKARCO has reported stays here, in date order. Search for a project, a city or a company, or choose a topic and a period.",
+        "q_label": "Search the archive", "q_ph": "A project, a city, a company…", "topic": "Topic", "all": "All",
+        "area": "Region", "area_all": "Everywhere", "area_it": "Italy", "area_world": "World", "period": "Period", "all_months": "All months",
+        "count1": "story", "countN": "stories", "none": "No story matches your search.", "reset": "Clear filters",
+        "more_rows": "Show more stories", "loading": "Loading the archive…", "filters": "Filters"},
+ "fr": {"nav_arch": "Archives", "arch_title": "Archives de l'actualité · LINKARCO",
+        "arch_desc": "Tous les articles publiés par LINKARCO, du monde entier et d'Italie, classés par date et par thème, avec la recherche.",
+        "arch_k": "Archives", "arch_h": "Chaque article, à sa place.",
+        "arch_p": "Tout ce que LINKARCO a raconté reste ici, par ordre de date. Cherchez un ouvrage, une ville ou une entreprise, ou choisissez un thème et une période.",
+        "q_label": "Rechercher dans les archives", "q_ph": "Un ouvrage, une ville, une entreprise…", "topic": "Thème", "all": "Tous",
+        "area": "Zone", "area_all": "Partout", "area_it": "Italie", "area_world": "Monde", "period": "Période", "all_months": "Tous les mois",
+        "count1": "article", "countN": "articles", "none": "Aucun article ne correspond à la recherche.", "reset": "Effacer les filtres",
+        "more_rows": "Afficher plus d'articles", "loading": "Chargement des archives…", "filters": "Filtres"},
+ "de": {"nav_arch": "Archiv", "arch_title": "Nachrichtenarchiv · LINKARCO",
+        "arch_desc": "Alle von LINKARCO veröffentlichten Nachrichten aus aller Welt und aus Italien, nach Datum und Thema geordnet, mit Suche.",
+        "arch_k": "Archiv", "arch_h": "Jede Nachricht an ihrem Platz.",
+        "arch_p": "Alles, was LINKARCO berichtet hat, bleibt hier, nach Datum geordnet. Suchen Sie ein Bauwerk, eine Stadt oder ein Unternehmen, oder wählen Sie ein Thema und einen Zeitraum.",
+        "q_label": "Im Archiv suchen", "q_ph": "Ein Bauwerk, eine Stadt, ein Unternehmen…", "topic": "Thema", "all": "Alle",
+        "area": "Region", "area_all": "Überall", "area_it": "Italien", "area_world": "Welt", "period": "Zeitraum", "all_months": "Alle Monate",
+        "count1": "Nachricht", "countN": "Nachrichten", "none": "Keine Nachricht entspricht Ihrer Suche.", "reset": "Filter zurücksetzen",
+        "more_rows": "Weitere Nachrichten zeigen", "loading": "Archiv wird geladen…", "filters": "Filter"},
 }
