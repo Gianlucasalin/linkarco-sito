@@ -1,5 +1,7 @@
 // LINKARCO · composizione delle notizie e degli articoli (usato dal Worker e dal generatore del sito).
-export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Caratteri tipografici sempre semplici: niente lineette lunghe, virgolette curve o spazi invisibili.
+export const clean = (s) => String(s ?? '').replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '').replace(/[\u2007\u2009\u202F]/g, '\u00A0').replace(/ ([:;?!\u00BB])/g, '\u00A0$1').replace(/\u00AB /g, '\u00AB\u00A0').replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D\u201E]/g, '"').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\u2026/g, '...');
+export const esc = (s) => clean(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(u || '') ? u : '#');
 const PHOTO_ID = /^photo-[0-9]{6,16}-[0-9a-f]{6,16}$/;
 
@@ -113,7 +115,7 @@ export function article(L, it, lang, related) {
   const more = (related || []).filter((r) => itemId(r) !== itemId(it)).slice(0, 3).map((r) => card(L, r, lang, 'card', used)).join('');
   return `<header class="art-h"><div class="wrap narrow"><p class="tag">${tag}</p><h1>${esc(loc.title)}</h1><p class="lead">${esc(loc.text)}</p>${byline}<p class="meta">${date ? `${esc(T.published)} ${esc(date)} · ` : ''}${esc(T.src)}: ${esc(it.source)}</p></div></header>` +
     `<figure class="art-ph">${img(ph, '100vw', true)}${kpiHtml(kpi(it, lang), lang)}</figure>` +
-    `<div class="wrap narrow art-body">${body}${ed ? (Array.isArray(it.sources) && it.sources.length ? `<p class="srcline">${esc(T.src)}: ${it.sources.map((x) => `<a href="${esc(safeUrl(x.url))}" rel="noopener nofollow" target="_blank">${esc(x.name)} ↗</a>`).join(' · ')}</p>` : '') : `<p class="srcline">${esc(T.src)}: <a href="${esc(safeUrl(it.url))}" rel="noopener nofollow" target="_blank">${esc(it.source)} ↗</a></p>`}</div>` +
+    `<div class="wrap narrow art-body">${body}${ed ? (Array.isArray(it.sources) && it.sources.length ? `<p class="srcline">${esc(T.src)}: ${it.sources.map((x) => `<a href="${esc(safeUrl(x.url))}" rel="noopener nofollow" target="_blank">${esc(x.name)}</a>`).join(' · ')}</p>` : '') : `<p class="srcline">${esc(T.src)}: <a href="${esc(safeUrl(it.url))}" rel="noopener nofollow" target="_blank">${esc(it.source)}</a></p>`}</div>` +
     (more ? `<section class="art-more"><div class="wrap"><h2 class="gh"><span>${esc(T.more)}</span></h2><div class="cards">${more}</div></div></section>` : '');
 }
 
@@ -180,7 +182,8 @@ export function articleHead(L, it, lang, site) {
   const langs = ['it', 'en', 'fr', 'de'].filter((l) => it[l] && it[l].title);
   const alt = langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${site}${L.ART[l]}${id}/">`).join('') +
     `<link rel="alternate" hreflang="x-default" href="${site}${L.ART[langs.includes('en') ? 'en' : lang]}${id}/">`;
-  const loc = it[lang] || it.en || {};
+  const raw = it[lang] || it.en || {};
+  const loc = { title: clean(raw.title), text: clean(raw.text) };
   const key = photoFor(L, it, new Set());
   const ph = `${site}/ph/${encodeURIComponent(L.PHOTOS[key] || key)}/1200.jpg`;
   const date = it.date || it.added || '';

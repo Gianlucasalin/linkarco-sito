@@ -7,7 +7,7 @@ from i18n import EXTRA
 from i18n3 import V3, GROUPS, PHOTO_RULES, COUNTRY_PHOTO, CAT_PHOTO
 
 SRC = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(SRC, "..", "site"))
+ROOT = os.environ.get("LINKARCO_ROOT") or os.path.abspath(os.path.join(SRC, "..", "site"))
 NEWS_PATH = os.path.join(ROOT, "news", "latest.json")
 NEWS = json.load(open(NEWS_PATH, encoding="utf-8"))
 GEO = json.load(open(os.path.join(SRC, "geo.json")))

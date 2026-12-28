@@ -82,7 +82,7 @@ ITALIA_SEED = [
 
 V4 = {
  "it": {
-  "nav": [["#notizie", "Notizie"], ["#italia", "L'Italia che sorprende"], ["MAG", "La rivista"], ["ARCH", "Archivio"], ["#chi", "Chi siamo"]],
+  "nav": [["#notizie", "Notizie"], ["#italia", "L'Italia che sorprende"], ["MAG", "La rivista"], ["DOS", "Dossier"], ["ARCH", "Archivio"], ["#chi", "Chi siamo"]],
   "kicker": "Il mensile di chi costruisce", "slogan": "Dalle Persone all'Asset",
   "statement": "Ogni giorno, da qualche parte, si decide di una grande opera. Dietro ogni decisione ci sono persone, capitali e anni di lavoro. LINKARCO racconta come diventano valore.",
   "news_k": "Notizie dal mondo", "news_h": "Ogni mattina, ciò che conta.", "read": "Leggi", "all_news": "Tutte le notizie",
@@ -115,7 +115,7 @@ V4 = {
   "video_k": "Guardare per capire", "video_h": "Le opere, in movimento.",
  },
  "en": {
-  "nav": [["#notizie", "News"], ["#italia", "Italy surprises"], ["MAG", "The magazine"], ["ARCH", "Archive"], ["#chi", "About"]],
+  "nav": [["#notizie", "News"], ["#italia", "Italy surprises"], ["MAG", "The magazine"], ["DOS", "Dossiers"], ["ARCH", "Archive"], ["#chi", "About"]],
   "kicker": "The monthly for those who build", "slogan": "From People to Assets",
   "statement": "Every day, somewhere, a decision is made about a great project. Behind each one are people, capital and years of work. LINKARCO tells how they turn into value.",
   "news_k": "News from the world", "news_h": "Every morning, what matters.", "read": "Read", "all_news": "All the news",
@@ -148,7 +148,7 @@ V4 = {
   "video_k": "See it to understand it", "video_h": "Great works, in motion.",
  },
  "fr": {
-  "nav": [["#notizie", "Actualité"], ["#italia", "L'Italie qui surprend"], ["MAG", "Le magazine"], ["ARCH", "Archives"], ["#chi", "À propos"]],
+  "nav": [["#notizie", "Actualité"], ["#italia", "L'Italie qui surprend"], ["MAG", "Le magazine"], ["DOS", "Dossiers"], ["ARCH", "Archives"], ["#chi", "À propos"]],
   "kicker": "Le mensuel de ceux qui construisent", "slogan": "Des Personnes aux Actifs",
   "statement": "Chaque jour, quelque part, on décide d'un grand ouvrage. Derrière chaque décision, il y a des personnes, des capitaux et des années de travail. LINKARCO raconte comment ils deviennent valeur.",
   "news_k": "L'actualité du monde", "news_h": "Chaque matin, ce qui compte.", "read": "Lire", "all_news": "Toute l'actualité",
@@ -181,7 +181,7 @@ V4 = {
   "video_k": "Voir pour comprendre", "video_h": "Les ouvrages, en mouvement.",
  },
  "de": {
-  "nav": [["#notizie", "Nachrichten"], ["#italia", "Italien überrascht"], ["MAG", "Das Magazin"], ["ARCH", "Archiv"], ["#chi", "Über uns"]],
+  "nav": [["#notizie", "Nachrichten"], ["#italia", "Italien überrascht"], ["MAG", "Das Magazin"], ["DOS", "Dossiers"], ["ARCH", "Archiv"], ["#chi", "Über uns"]],
   "kicker": "Das Monatsmagazin für alle, die bauen", "slogan": "Von Menschen zu Werten",
   "statement": "Jeden Tag wird irgendwo über ein großes Bauwerk entschieden. Hinter jeder Entscheidung stehen Menschen, Kapital und Jahre der Arbeit. LINKARCO erzählt, wie daraus Werte werden.",
   "news_k": "Nachrichten aus aller Welt", "news_h": "Jeden Morgen, was zählt.", "read": "Lesen", "all_news": "Alle Nachrichten",

@@ -1,5 +1,5 @@
 // LINKARCO · Worker di Cloudflare: serve il sito, aggiunge le protezioni, le notizie del giorno e le fotografie.
-import { news, italia, archive, article, findItem, fmtDate, esc, idxEntry, itemId, articleHead, editorialBox } from './render.mjs';
+import { news, italia, archive, article, findItem, fmtDate, esc, idxEntry, itemId, articleHead, editorialBox, clean } from './render.mjs';
 
 const SITE = 'https://www.linkarco.com';
 const BEACON = '2c963449cced47c4af3f31b65bd218b3';
@@ -105,7 +105,8 @@ async function articlePage(env, path, id, request) {
   if (!it) return null;
   const tpl = await origin(L.ART[lang] + '_/', request);
   if (!tpl.ok) return null;
-  const loc = it[lang] || it.en || {};
+  const raw = it[lang] || it.en || {};
+  const loc = { title: clean(raw.title), text: clean(raw.text) };
   const html = article(L, it, lang, latest.items || []);
   const canon = `https://www.linkarco.com${path}`;
   const H = articleHead(L, it, lang, SITE);
