@@ -22,7 +22,7 @@ NEWS.setdefault("italia", ITALIA_SEED)
 PHOTOS = json.load(open(os.path.join(SRC, "photos.json")))
 PHOTOS.update(PHOTOS_EXTRA)
 E = lambda s: html.escape(str(s), quote=True)
-V = "5.2"
+V = "5.3"
 LAZY = 'loading="lazy"'
 for l in LANGS:
     T[l].update(EXTRA[l])

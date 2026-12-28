@@ -3,7 +3,7 @@
 Uso: python3 _src/legale.py   (riscrive solo le parti interessate nelle pagine già pronte)"""
 import html, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V_OLD, V = "5.1", "5.2"
+V_OLD, V = "5.2", "5.3"
 LANGS = ["it", "en", "fr", "de"]
 ABOUT = {"it": "chi-siamo", "en": "en/about", "fr": "fr/a-propos", "de": "de/ueber-uns"}
 PRIV = {"it": "privacy", "en": "en/privacy", "fr": "fr/privacy", "de": "de/privacy"}

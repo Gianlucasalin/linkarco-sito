@@ -752,3 +752,5 @@ html.film-on{overflow:hidden;background:#000}
 .hnote{position:absolute;right:40px;bottom:14px;margin:0;font-size:11.5px;color:var(--avorio)}
 @media (max-width:760px){.hnote{left:20px;right:20px;bottom:10px}.hero .f3{object-position:52% 50%}.hero h1{font-size:19.5vw}.hero .shade{background:linear-gradient(0deg,rgba(14,14,14,.92),rgba(14,14,14,.62) 60%,rgba(14,14,14,.35) 80%,rgba(14,14,14,.8))}}
 @media (prefers-reduced-motion:reduce){.hero .bg,.hero .echo{animation:none}}
+@media (max-height:640px){.hero .wrap{padding-bottom:34px}.hero h1,.hero .echo+h1{font-size:min(12vw,19vh);margin-top:6px}.hero .echo{margin-top:8px;font-size:20px}.hero .hbase{margin-top:14px;padding-top:12px;flex-direction:row;align-items:center}.hero .hbase .slogan{font-size:20px}.hero .playfilm i{width:40px;height:40px}}
+@media (min-width:761px) and (min-height:641px){html[lang=en] .hero h1{font-size:min(9.6vw,150px)}}
