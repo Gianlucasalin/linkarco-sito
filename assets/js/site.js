@@ -50,6 +50,31 @@
       if (root.classList.contains('film-on')) start(false);
     }
 
+    // Apertura: le scene del film si danno il cambio, senza fine. Ognuna si carica solo poco prima di servire.
+    var bg = d.querySelector('.hero .bg[data-film]');
+    if (bg && !reduce) {
+      var names = bg.getAttribute('data-film').split(' '), shots = [bg], shot = 0, pin = bg.parentNode, shade = pin.querySelector('.shade');
+      var getShot = function (k) {
+        if (shots[k]) return shots[k];
+        var im = bg.cloneNode(false), base = '/assets/film/' + names[k];
+        im.className = 'bg b-' + names[k]; im.removeAttribute('data-film'); im.setAttribute('fetchpriority', 'low');
+        im.srcset = base + '-1000.jpg 1000w, ' + base + '-1600.jpg 1600w'; im.src = base + '-1600.jpg';
+        return (shots[k] = im);
+      };
+      var turn = function () {
+        if (d.hidden || root.classList.contains('film-on') || w.scrollY > w.innerHeight * 1.5) return setTimeout(turn, 1000);
+        var k = (shot + 1) % names.length, next = getShot(k), old = shots[shot];
+        var show = function () {
+          pin.insertBefore(next, shade); next.getBoundingClientRect(); next.classList.add('on'); shot = k;
+          setTimeout(function () { old.classList.remove('on'); getShot((k + 1) % names.length); }, 2000);
+          setTimeout(turn, 5000);
+        };
+        var skipShot = function () { shot = k; setTimeout(turn, 1000); };
+        if (next.decode) next.decode().then(show, skipShot); else show();
+      };
+      setTimeout(turn, 4000);
+    }
+
     // "Di mano in mano": sette epoche che scorrono di lato
     var hands = d.querySelector('.hands'), track = hands && hands.querySelector('.htrack');
     function measure() { if (track) hands.style.setProperty('--tw', Math.max(0, track.scrollWidth - w.innerWidth) + 'px'); }

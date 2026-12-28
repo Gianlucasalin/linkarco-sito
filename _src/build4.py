@@ -22,7 +22,7 @@ NEWS.setdefault("italia", ITALIA_SEED)
 PHOTOS = json.load(open(os.path.join(SRC, "photos.json")))
 PHOTOS.update(PHOTOS_EXTRA)
 E = lambda s: html.escape(str(s), quote=True)
-V = "5.4"
+V = "5.5"
 LAZY = 'loading="lazy"'
 for l in LANGS:
     T[l].update(EXTRA[l])
@@ -118,7 +118,7 @@ def intro(lang):
     years = "".join(f'<button type="button" data-t="{t}">{y}</button>' for y, t, _, _ in YEARS)
     cues = json.dumps(LG.cues(lang, CUES[lang]), ensure_ascii=False).replace("</", "<\\/")
     return f'''<div id="intro" class="intro" role="dialog" aria-label="{F["name"]}" hidden>
-<div class="istage"><video muted playsinline preload="none" data-h="/assets/film/di-mano-in-mano.mp4" data-v="/assets/film/di-mano-in-mano-telefono.mp4"></video>{LG.film_label()}</div>
+<div class="istage"><video muted playsinline preload="none" data-h="/assets/film/di-mano-in-mano.mp4?f=2" data-v="/assets/film/di-mano-in-mano-telefono.mp4?f=2"></video>{LG.film_label()}</div>
 <div class="ifoot"><p class="icap"></p><div class="iyears">{years}<span class="ibar" aria-hidden="true"><i></i></span></div>
 <div class="ibtn"><button type="button" class="isnd" aria-pressed="false" data-on="{F["on"]}" data-off="{F["off"]}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>{F["on"]}</span></button><button type="button" class="iskip">{F["enter"]}{ARROW}</button></div></div>
 <script type="application/json" id="lk-film">{cues}</script>

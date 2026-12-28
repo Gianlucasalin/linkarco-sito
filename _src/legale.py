@@ -3,7 +3,7 @@
 Uso: python3 _src/legale.py   (riscrive solo le parti interessate nelle pagine già pronte)"""
 import html, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V_OLD, V = "5.3", "5.4"
+V_OLD, V = "5.4", "5.5"
 LANGS = ["it", "en", "fr", "de"]
 ABOUT = {"it": "chi-siamo", "en": "en/about", "fr": "fr/a-propos", "de": "de/ueber-uns"}
 PRIV = {"it": "privacy", "en": "en/privacy", "fr": "fr/privacy", "de": "de/privacy"}
@@ -14,12 +14,18 @@ HOME = {"it": "", "en": "en", "fr": "fr", "de": "de"}
 LEGAL = {"it": "Note legali e privacy", "en": "Legal notice and privacy", "fr": "Mentions légales et confidentialité", "de": "Impressum und Datenschutz"}
 # Scritta in inglese, uguale in tutte le lingue: resta nei primi quattro secondi del film.
 FILM = "AI content"
-# La prima pagina riparte dall'ultima frase del film: dal disegno, all'alba del cantiere, all'arcata del 2040.
-HERO = {"it": ("Il domani", "in cantiere."), "en": ("Tomorrow", "under construction."), "fr": ("Demain", "en chantier."), "de": ("Zukunft", "im Bau.")}
+# Il cartello che tutti conoscono, davanti al futuro. L'ultima frase del film e il titolo della prima pagina coincidono.
+HERO = {"it": ("Domani", "si costruisce qui."), "en": ("Tomorrow", "under construction."), "fr": ("Avenir,", "travaux en cours."), "de": ("Baustelle", "Zukunft.")}
 ECHO = {"it": "E domani, in altre mani.", "en": "And tomorrow, other hands.", "fr": "Et demain, entre d'autres mains.", "de": "Und morgen in anderen Händen."}
+# Scene del film, dal 1932 al 2040: la prima e' nella pagina, le altre le carica site.js una alla volta, senza fine.
+SCENES = ("disegno", "ponte", "strada", "galleria", "pioggia", "ufficio", "alba", "arcata")
 def hero_bg():
-    return "".join(f'<img class="bg f{i}" src="/assets/film/{n}-1600.jpg" srcset="/assets/film/{n}-1000.jpg 1000w, /assets/film/{n}-1600.jpg 1600w" sizes="100vw" alt="" width="1600" height="900" fetchpriority="{"high" if i == 1 else "low"}" decoding="async">' for i, n in enumerate(("disegno", "alba", "arcata"), 1))
+    n = SCENES[0]
+    return f'<img class="bg b-{n} on" data-film="{" ".join(SCENES)}" src="/assets/film/{n}-1600.jpg" srcset="/assets/film/{n}-1000.jpg 1000w, /assets/film/{n}-1600.jpg 1600w" sizes="100vw" alt="" width="1600" height="900" fetchpriority="high" decoding="async">'
+# Sul film non ci sono piu' frasi: si leggono solo sotto, anche in inglese.
+CUES_EN = [[1, 4.4, "The man who drew this bridge"], [4.4, 9, "never saw it finished."], [9.8, 11.8, "So he passed it on."], [27.4, 29.6, "No one let it fall."], [30.9, 34.9, "Every great work is carried by many hands."], [36.9, 40.6, "Today, it's in ours."], [43.6, 46.6, "And tomorrow, other hands."]]
 def cues(lang, c):
+    if lang == "en": c = CUES_EN
     return [x for x in c if x[0] < 54] + [[54.4, 61, " ".join(HERO[lang])]]
 STILLS = {
  "it": "Immagini del film, realizzato con intelligenza artificiale.",
@@ -188,6 +194,7 @@ if __name__ == "__main__":
             i = s.index('<li class="hhead">'); j = s.index("</li>", i); s = s[:j] + f'<p class="ainote">{E(STILLS[l])}</p>' + s[j:]
             wr(p, s)
         p = os.path.join(HOME[l], "index.html"); s = rd(p); c = HERO[l]
+        s = re.sub(r'(/assets/film/di-mano-in-mano(?:-telefono)?\.mp4)(?:\?f=\d+)?"', r'\1?f=2"', s)
         s = re.sub(r'<p class="iai"[^>]*>[^<]*</p>', lambda m: film_label(), s)
         s = re.sub(r'(<div class="hero-pin">\n)(?:<img class="bg[^>]*>)+', lambda m: m[1] + hero_bg(), s)
         s = re.sub(r'(<div class="wrap">\n<p class="kick">[^<]*</p>\n)(?:<p class="echo">[^<]*</p>\n)?<h1>.*?</h1>', lambda m: m[1] + f'<p class="echo">{E(ECHO[l])}</p>\n<h1><span class="l1"><span>{E(c[0])}</span></span> <span class="l2"><span>{E(c[1])}</span></span></h1>', s, count=1)

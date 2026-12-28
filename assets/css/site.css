@@ -739,19 +739,23 @@ html.film-on{overflow:hidden;background:#000}
 @media (max-width:1000px){.textpage{padding-top:118px;padding-bottom:70px}}
 
 /* Prima pagina: riparte da dove finisce il film, dal disegno all'alba, fino all'arcata del 2040 */
-.hero .bg{filter:none;object-position:50% 50%;animation:heroin 2.2s ease both}
-.hero .f1{object-position:62% 50%}
-.hero .f2{object-position:44% 45%;animation-delay:3.4s}
-.hero .f3{animation-delay:7.2s}
-@keyframes heroin{from{opacity:0}to{opacity:1}}
-.hero .f1{animation-name:none}
+.hero .bg{filter:none;object-position:50% 50%;opacity:0;transition:opacity 1.8s ease}
+.hero .bg.on{opacity:1}
+.hero .b-disegno{object-position:62% 50%}
+.hero .b-alba{object-position:44% 45%}
+.hero .b-strada,.hero .b-pioggia,.hero .b-ufficio{transform-origin:50% 0}
 .hero .shade{background:linear-gradient(90deg,rgba(14,14,14,.88),rgba(14,14,14,.55) 45%,rgba(14,14,14,.18) 85%),linear-gradient(0deg,rgba(14,14,14,.9),rgba(14,14,14,.1) 60%),linear-gradient(180deg,rgba(14,14,14,.86),transparent 24%)}
 .hero .echo{margin-top:22px;font:italic 400 clamp(23px,2.5vw,36px)/1.2 var(--serif);color:var(--oro-c);animation:fade 1.4s .2s both}
 .hero .echo+h1{margin-top:10px}
 .film-on .hero .echo{animation-play-state:paused}
-.film-off .hero .bg,.film-off .hero .echo{animation-play-state:running}
+.film-off .hero .echo{animation-play-state:running}
 .hnote{position:absolute;right:40px;bottom:14px;margin:0;font-size:11.5px;color:var(--avorio)}
-@media (max-width:760px){.hnote{left:20px;right:20px;bottom:10px}.hero .f3{object-position:52% 50%}.hero h1{font-size:19.5vw}.hero .shade{background:linear-gradient(0deg,rgba(14,14,14,.92),rgba(14,14,14,.62) 60%,rgba(14,14,14,.35) 80%,rgba(14,14,14,.8))}}
-@media (prefers-reduced-motion:reduce){.hero .bg,.hero .echo{animation:none}}
+@media (max-width:760px){.hnote{left:20px;right:20px;bottom:10px}.hero .b-arcata{object-position:52% 50%}.hero h1{font-size:19.5vw}.hero .shade{background:linear-gradient(0deg,rgba(14,14,14,.92),rgba(14,14,14,.62) 60%,rgba(14,14,14,.35) 80%,rgba(14,14,14,.8))}}
+@media (prefers-reduced-motion:reduce){.hero .echo{animation:none}.hero .bg{transition:none}}
 @media (max-height:640px){.hero .wrap{padding-bottom:34px}.hero h1,.hero .echo+h1{font-size:min(12vw,19vh);margin-top:6px}.hero .echo{margin-top:8px;font-size:20px}.hero .hbase{margin-top:14px;padding-top:12px;flex-direction:row;align-items:center}.hero .hbase .slogan{font-size:20px}.hero .playfilm i{width:40px;height:40px}}
 @media (min-width:761px) and (min-height:641px){html[lang=en] .hero h1{font-size:min(9.6vw,150px)}}
+@media (max-width:760px) and (min-height:641px){.hero .wrap{padding-bottom:56px}html:is([lang=it],[lang=fr],[lang=en]) .hero h1 .l2{font-size:13.2vw;line-height:1.05;white-space:nowrap}html[lang=fr] .hero h1 .l2{font-size:14.4vw}html[lang=en] .hero h1 .l2{font-size:11.6vw}}
+/* Le frasi del film si leggono solo qui sotto */
+.icap{font-size:clamp(21px,2vw,29px);line-height:1.25}
+@media (min-width:1001px){.ifoot{row-gap:8px;padding-top:14px}.icap{grid-column:1/-1;text-align:center;min-height:36px}.iyears{grid-column:2}.ibtn{grid-column:3}}
+@media (min-width:761px) and (min-height:641px){html:is([lang=it],[lang=fr]) .hero h1{font-size:min(11.6vw,160px)}}
