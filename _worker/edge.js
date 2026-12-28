@@ -216,6 +216,13 @@ const handler = {
       return secure(new Response('{"items":[]}', { headers: hdr }));
     }
 
+    // Le cartelle delle notizie senza un articolo (e la pagina modello) portano all'archivio nella stessa lingua.
+    if (/^(\/(?:en|fr|de))?\/(notizie|news|actualites|nachrichten)\/(?:_\/)?$/.test(path)) {
+      const L = await i18n();
+      const lang = L.ARTS[path.replace(/_\/$/, '')];
+      if (lang && L.ARCH) return secure(new Response(null, { status: 301, headers: { Location: L.ARCH[lang], 'Cache-Control': 'public, max-age=86400' } }));
+    }
+
     const art = /^(\/(?:en|fr|de))?\/(notizie|news|actualites|nachrichten)\/([a-z0-9]{6,12})\/$/.exec(path);
     if (art) { const r = await articlePage(env, path, art[3], request); if (r) return r; }
 
