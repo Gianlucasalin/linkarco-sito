@@ -23,6 +23,26 @@ export function fmtDate(L, iso, lang) {
   if (lang === 'fr' && d === 1) return `1er ${mo} ${y}`;
   return `${d} ${mo} ${y}`;
 }
+// La data di uscita su LINKARCO ("pub" con ora e fuso, altrimenti il giorno "added"), distinta da quella della fonte ("date").
+const isEd = (it) => it.section === 'editoriale' || it.section === 'osservatorio';
+export function published(it) {
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)$/.test(it.pub || '')) return it.pub;
+  return (isEd(it) ? it.date || it.added : it.added || it.date) || '';
+}
+const HOUR = { it: (h, m) => `, ore ${h}:${m}`, en: (h, m) => `, ${h}:${m} (Rome)`, fr: (h, m) => ` à ${h}h${m}`, de: (h, m) => `, ${h}:${m} Uhr` };
+export function fmtPublished(L, it, lang) {
+  const p = published(it), day = fmtDate(L, p.slice(0, 10), lang), t = /T(\d{2}):(\d{2})/.exec(p);
+  return day && t && !p.endsWith('Z') ? day + HOUR[lang](+t[1], t[2]) : day;
+}
+export const NEWSROOM = { it: 'Redazione LINKARCO', en: 'LINKARCO newsroom', fr: 'Rédaction LINKARCO', de: 'LINKARCO Redaktion' };
+// Il contributo della redazione: il paragrafo che comincia con una di queste etichette ha un riquadro suo.
+const OWN = /^(La lettura di LINKARCO|The LINKARCO view|La lecture de LINKARCO|Die Einordnung von LINKARCO)\s*:\s*/;
+function para(p) {
+  const c = clean(p), m = OWN.exec(c);
+  if (!m) return `<p>${esc(p)}</p>`;
+  const rest = c.slice(m[0].length);
+  return `<aside class="own"><h2>${esc(m[1])}</h2><p>${esc(rest.charAt(0).toUpperCase() + rest.slice(1))}</p></aside>`;
+}
 const cname = (L, c, l) => (L.COUNTRY[c] || L.COUNTRY.WORLD)[l];
 const catName = (L, c, l) => (L.CATEGORY[c] || L.CATEGORY.infrastructure)[l];
 
@@ -102,18 +122,19 @@ export function article(L, it, lang, related) {
   const used = new Set();
   const key = photoFor(L, it, used);
   const ph = L.PHOTOS[key] || key;
-  const date = fmtDate(L, it.date || it.added, lang);
+  const date = fmtPublished(L, it, lang);
   const T = L.T[lang];
-  const body = (Array.isArray(loc.body) && loc.body.length ? loc.body : [loc.text]).map((p) => `<p>${esc(p)}</p>`).join('');
+  const body = (Array.isArray(loc.body) && loc.body.length ? loc.body : [loc.text]).map(para).join('');
   const A = (L.ARCH || {})[lang];
   const isIt = it.country === 'IT' || it.section === 'italia';
   const where = esc(cname(L, isIt ? 'IT' : it.country, lang)), what = esc(catName(L, it.category, lang));
   let tag = A ? `<a href="${A}?a=${isIt ? 'it' : 'w'}">${where}</a> · <a href="${A}?t=${topicOf(L, it.category)}">${what}</a>` : `${where} · ${what}`;
-  const ed = it.section === 'editoriale' || it.section === 'osservatorio';
+  const ed = isEd(it);
   if (ed) tag = esc(T[it.section === 'osservatorio' ? 'osservatorio' : 'editorial'] || '');
-  const byline = ed ? `<p class="byline">${esc(it.byline || T.ed_by || 'LINKARCO')}</p>` : '';
+  const byline = ed ? `<p class="byline">${esc(it.byline || T.ed_by || 'LINKARCO')}</p>` : `<p class="byline"><a href="${esc(L.ABOUT[lang])}" rel="author">${esc(NEWSROOM[lang])}</a></p>`;
+  const srcDate = ed ? '' : fmtDate(L, it.date, lang);
   const more = (related || []).filter((r) => itemId(r) !== itemId(it)).slice(0, 3).map((r) => card(L, r, lang, 'card', used)).join('');
-  return `<header class="art-h"><div class="wrap narrow"><p class="tag">${tag}</p><h1>${esc(loc.title)}</h1><p class="lead">${esc(loc.text)}</p>${byline}<p class="meta">${date ? `${esc(T.published)} ${esc(date)} · ` : ''}${esc(T.src)}: ${esc(it.source)}</p></div></header>` +
+  return `<header class="art-h"><div class="wrap narrow"><p class="tag">${tag}</p><h1>${esc(loc.title)}</h1><p class="lead">${esc(loc.text)}</p>${byline}<p class="meta">${date ? `${esc(T.published)} ${esc(date)} · ` : ''}${esc(T.src)}: ${esc(it.source)}${srcDate ? ', ' + esc(srcDate) : ''}</p></div></header>` +
     `<figure class="art-ph">${img(ph, '100vw', true)}${kpiHtml(kpi(it, lang), lang)}</figure>` +
     `<div class="wrap narrow art-body">${body}${ed ? (Array.isArray(it.sources) && it.sources.length ? `<p class="srcline">${esc(T.src)}: ${it.sources.map((x) => `<a href="${esc(safeUrl(x.url))}" rel="noopener nofollow" target="_blank">${esc(x.name)}</a>`).join(' · ')}</p>` : '') : `<p class="srcline">${esc(T.src)}: <a href="${esc(safeUrl(it.url))}" rel="noopener nofollow" target="_blank">${esc(it.source)}</a></p>`}</div>` +
     (more ? `<section class="art-more"><div class="wrap"><h2 class="gh"><span>${esc(T.more)}</span></h2><div class="cards">${more}</div></div></section>` : '');
@@ -128,7 +149,7 @@ export function topicOf(L, cat) {
 // Voce leggera dell'indice dell'archivio, in una lingua.
 export function idxEntry(L, it, lang) {
   const loc = it[lang] || it.en || {};
-  return { id: itemId(it), d: it.date || it.added || '', k: it.country || '', c: it.category || '', s: it.section === 'italia' ? 'i' : '',
+  return { id: itemId(it), d: published(it).slice(0, 10), k: it.country || '', c: it.category || '', s: it.section === 'italia' ? 'i' : '',
     img: it.img || '', src: it.source || '', t: loc.title || '', x: loc.text || '' };
 }
 
@@ -186,11 +207,11 @@ export function articleHead(L, it, lang, site) {
   const loc = { title: clean(raw.title), text: clean(raw.text) };
   const key = photoFor(L, it, new Set());
   const ph = `${site}/ph/${encodeURIComponent(L.PHOTOS[key] || key)}/1200.jpg`;
-  const date = it.date || it.added || '';
-  const ed = it.section === 'editoriale' || it.section === 'osservatorio';
+  const date = published(it);
+  const ed = isEd(it);
   const ld = { '@context': 'https://schema.org', '@type': ed ? 'OpinionNewsArticle' : 'NewsArticle', headline: String(loc.title || '').slice(0, 110), description: loc.text || '',
-    inLanguage: lang, datePublished: date, dateModified: it.added || date, image: [ph], mainEntityOfPage: `${site}${L.ART[lang]}${id}/`,
-    author: { '@type': 'Organization', name: 'LINKARCO', url: site + '/' }, publisher: { '@id': site + '/#org', '@type': 'NewsMediaOrganization', name: 'LINKARCO', logo: { '@type': 'ImageObject', url: site + '/apple-touch-icon.png' } },
+    inLanguage: lang, datePublished: date, dateModified: it.mod || date, image: [ph], mainEntityOfPage: `${site}${L.ART[lang]}${id}/`,
+    author: { '@type': 'Organization', name: ed ? 'LINKARCO' : NEWSROOM[lang], url: site + L.ABOUT[lang] }, publisher: { '@id': site + '/#org', '@type': 'NewsMediaOrganization', name: 'LINKARCO', logo: { '@type': 'ImageObject', url: site + '/apple-touch-icon.png' } },
     isAccessibleForFree: true, articleSection: ed ? (L.T[lang].editorial || '') : catName(L, it.category, lang),
     contentLocation: it.country && it.country.length === 2 ? { '@type': 'Place', name: cname(L, it.country, lang) } : undefined,
     isBasedOn: !ed && /^https:\/\//.test(it.url || '') ? it.url : undefined };

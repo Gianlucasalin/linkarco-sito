@@ -1,5 +1,5 @@
 // LINKARCO · Worker di Cloudflare: serve il sito, aggiunge le protezioni, le notizie del giorno e le fotografie.
-import { news, italia, archive, article, findItem, fmtDate, esc, idxEntry, itemId, articleHead, editorialBox, clean } from './render.mjs';
+import { news, italia, archive, article, findItem, fmtDate, esc, idxEntry, itemId, articleHead, editorialBox, clean, published, NEWSROOM } from './render.mjs';
 
 const SITE = 'https://www.linkarco.com';
 const INDEXNOW_KEY = 'e663afbd90b243bb782fb8b7959fcc23';
@@ -125,6 +125,7 @@ async function articlePage(env, path, id, request) {
     .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', loc.title || ''); } })
     .on('meta[property="og:description"]', { element(el) { el.setAttribute('content', loc.text || ''); } })
     .on('meta[property="og:url"]', { element(el) { el.setAttribute('content', canon); } })
+    .on('meta[name="author"]', { element(el) { el.setAttribute('content', it.section === 'editoriale' || it.section === 'osservatorio' ? 'LINKARCO' : NEWSROOM[lang]); } })
     .on('link[rel="canonical"]', { element(el) { el.setAttribute('href', canon); } })
     .on('#lk-article', { element(el) { el.setInnerContent(html, { html: true }); } });
   return secure(rw.transform(tpl.resp), { 'Cache-Control': 'private, max-age=600', Vary: 'Cookie' });
@@ -345,7 +346,7 @@ async function sitemaps(env, path) {
     const all = [...eds.items, ...(latest.items || []), ...(latest.italia || []), ...(arch.items || [])];
     const seen = new Set(), out = [];
     for (const it of all) {
-      const id = itemId(it), pub = it.added || it.date || '';
+      const id = itemId(it), pub = published(it);
       if (seen.has(id) || pub < cut) continue; seen.add(id);
       for (const l of LANGS4) {
         const loc = it[l]; if (!loc || !loc.title) continue;
