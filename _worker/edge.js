@@ -30,11 +30,18 @@ const FR = new Set(['FR', 'MC', 'SN', 'CI', 'CM', 'ML', 'BF', 'NE', 'TG', 'BJ', 
 const DE = new Set(['DE', 'AT', 'LI']);
 const MULTI = { CH: 'de', BE: 'fr', LU: 'fr', CA: 'en' };
 
+// Legge un file del sito: in memoria restano solo le risposte buone, un errore momentaneo viene riprovato.
+async function source(file, headers = {}) {
+  const cf = { cacheEverything: true, cacheTtlByStatus: { '200-299': 86400, '300-499': 5, '500-599': 0 } };
+  const r = await fetch(ORIGIN + file, { headers, cf });
+  return r.ok ? r : fetch(ORIGIN + file + '?r=1', { headers, cf });
+}
+
 let I18N = null, I18N_REF = '';
 async function i18n() {
   if (I18N && I18N_REF === ORIGIN) return I18N;
   I18N_REF = ORIGIN;
-  const r = await fetch(`${ORIGIN}/_worker/i18n.json`, { cf: { cacheTtl: 86400, cacheEverything: true } });
+  const r = await source('/_worker/i18n.json');
   I18N = await r.json();
   return I18N;
 }
@@ -77,7 +84,7 @@ async function origin(path, request) {
   const headers = {};
   const range = request.headers.get('Range');
   if (range) headers.Range = range;
-  const r = await fetch(ORIGIN + encodeURI(file), { headers, cf: { cacheTtl: 86400, cacheEverything: true } });
+  const r = await source(encodeURI(file), headers);
   const out = new Response(r.body, { status: r.status, headers: { 'Content-Type': TYPES[ext] || 'application/octet-stream' } });
   for (const h of ['Content-Range', 'Accept-Ranges', 'Content-Length', 'ETag']) { const v = r.headers.get(h); if (v) out.headers.set(h, v); }
   return { resp: out, ext, ok: r.ok || r.status === 206 };
@@ -237,7 +244,7 @@ const handler = {
       }
       return secure(resp, pageCache);
     }
-    const extra = { 'Cache-Control': path.startsWith('/assets/') ? 'public, max-age=86400' : 'public, max-age=3600' };
+    const extra = { 'Cache-Control': /\.(js|css)$/.test(path) ? 'public, max-age=3600' : path.startsWith('/assets/') ? 'public, max-age=86400' : 'public, max-age=3600' };
     if (ext === 'pdf') extra['Content-Disposition'] = 'inline';
     return secure(resp, extra);
   },
