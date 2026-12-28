@@ -2,7 +2,6 @@
 import { news, italia, archive, article, findItem, fmtDate, esc, idxEntry, itemId, articleHead, editorialBox, clean } from './render.mjs';
 
 const SITE = 'https://www.linkarco.com';
-const BEACON = '2c963449cced47c4af3f31b65bd218b3';
 const INDEXNOW_KEY = 'e663afbd90b243bb782fb8b7959fcc23';
 
 const BASE = 'https://raw.githubusercontent.com/Gianlucasalin/linkarco-sito/';
@@ -351,17 +350,16 @@ async function indexNow(env) {
   return r.status;
 }
 
-const beacon = () => new HTMLRewriter().on('body', { element(el) { el.append(`<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${BEACON}"}'></script>`, { html: true }); } });
+// Il contatore di Cloudflare è inserito da Cloudflare stessa, solo fuori dall'Europa: qui non va aggiunto.
 
 export default {
   async fetch(request, env, ctx) {
-    let resp = await handler.fetch(request, env);
+    const resp = await handler.fetch(request, env);
     let path = '/';
     try { path = decodeURIComponent(new URL(request.url).pathname); } catch (e) {}
     const ct = resp.headers.get('Content-Type') || '';
     if (ct.startsWith('text/html') && request.method === 'GET') {
       track(env, request, path, resp.status);
-      if (resp.status === 200 || resp.status === 404) resp = beacon().transform(resp);
     }
     return resp;
   },
