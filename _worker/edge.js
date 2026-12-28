@@ -127,7 +127,7 @@ async function articlePage(env, path, id, request) {
     .on('meta[property="og:url"]', { element(el) { el.setAttribute('content', canon); } })
     .on('link[rel="canonical"]', { element(el) { el.setAttribute('href', canon); } })
     .on('#lk-article', { element(el) { el.setInnerContent(html, { html: true }); } });
-  return secure(rw.transform(tpl.resp), { 'Cache-Control': 'public, max-age=600', Vary: 'Cookie' });
+  return secure(rw.transform(tpl.resp), { 'Cache-Control': 'private, max-age=600', Vary: 'Cookie' });
 }
 
 async function sha256(s) {
@@ -135,8 +135,18 @@ async function sha256(s) {
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 
+// La newsletter, per ora, è solo per chi si trova in Italia: altrove il modulo e i suoi rimandi non compaiono.
+const inItaly = (request) => ((request.cf && request.cf.country) || '') === 'IT';
+function withoutNewsletter(resp) {
+  return new HTMLRewriter()
+    .on('#iscriviti', { element(el) { el.remove(); } })
+    .on('a[href$="#iscriviti"]', { element(el) { el.remove(); } })
+    .transform(resp);
+}
+
 async function subscribe(request, env, url) {
   let lang = 'it', ok = false;
+  if (!inItaly(request)) return secure(new Response(null, { status: 303, headers: { Location: '/', 'Cache-Control': 'no-store' } }));
   try {
     const o = request.headers.get('Origin');
     const len = +(request.headers.get('Content-Length') || 0);
@@ -146,8 +156,9 @@ async function subscribe(request, env, url) {
       const email = String(f.get('email') || '').trim().toLowerCase();
       const valid = /^[^\s@<>"']{1,64}@[a-z0-9.-]{1,180}\.[a-z]{2,24}$/.test(email) && email.length <= 160;
       if (valid && f.get('consent') === '1' && !f.get('website') && env.NEWS) {
-        const key = 'sub:' + (await sha256(email));
-        const prev = await env.NEWS.get(key);
+        const hash = await sha256(email), key = 'sub:' + hash;
+        // Un'iscrizione congelata resta tale: non riparte da sola.
+        const prev = (await env.NEWS.get(key)) || (await env.NEWS.get('congelato:' + hash));
         if (!prev) await env.NEWS.put(key, JSON.stringify({ email, lang, consent: true, ts: new Date().toISOString(), country: (request.cf && request.cf.country) || '' }));
         ok = true;
       }
@@ -217,7 +228,7 @@ const handler = {
     if (ext === 'html' && path.endsWith('/')) {
       const L = await i18n();
       const homeLang = L.HOMES[path], worldLang = L.WORLDS[path];
-      const pageCache = { 'Cache-Control': 'public, max-age=300', Vary: 'Cookie' };
+      const pageCache = { 'Cache-Control': 'private, max-age=300', Vary: 'Cookie' };
       if (homeLang || worldLang) {
         const lang = homeLang || worldLang;
         const data = homeLang ? await kvNews(env, 'latest') : ((await kvNews(env, 'archive')) || (await kvNews(env, 'latest')));
@@ -360,6 +371,7 @@ export default {
     const ct = resp.headers.get('Content-Type') || '';
     if (ct.startsWith('text/html') && request.method === 'GET') {
       track(env, request, path, resp.status);
+      if (!inItaly(request)) return withoutNewsletter(resp);
     }
     return resp;
   },

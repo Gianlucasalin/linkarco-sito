@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from i18n import *
 from i18n import EXTRA
 from i18n3 import V3, PHOTO_RULES, COUNTRY_PHOTO, CAT_PHOTO
+import legale as LG
 from i18n4 import V4, V5, ARCH_PATH, TOPICS, MAG_PATH, ART_PATH, CATEGORY_EXTRA, PHOTOS_EXTRA, CAT_PHOTO_EXTRA, ITALIA_SEED, PRIVACY_SUB
 from dossier_data import DOS_PATH, DOS_NAV, DOSSIERS
 from dossier_data import TX as DTX
@@ -21,7 +22,7 @@ NEWS.setdefault("italia", ITALIA_SEED)
 PHOTOS = json.load(open(os.path.join(SRC, "photos.json")))
 PHOTOS.update(PHOTOS_EXTRA)
 E = lambda s: html.escape(str(s), quote=True)
-V = "5.1"
+V = "5.2"
 LAZY = 'loading="lazy"'
 for l in LANGS:
     T[l].update(EXTRA[l])
@@ -78,8 +79,8 @@ def footer(lang):
 <div class="fmark">LINKARCO</div>
 <p class="fslogan">{E(t["slogan"])}</p>
 <div class="social"><a href="mailto:editor@linkarco.com" aria-label="Email · editor@linkarco.com">{ICON_MAIL}</a><a href="https://www.linkedin.com/company/linkarco" rel="noopener" target="_blank" aria-label="LinkedIn">{ICON_IN}</a></div>
-<div class="row"><a href="{PATH[lang]}#notizie">{E(t["nav"][0][1])}</a><a href="{MAG_PATH[lang]}">{E(t["nav"][2][1])}</a><a href="{DOS_PATH[lang]}">{E(DOS_NAV[lang])}</a><a href="{ARCH_PATH[lang]}">{E(V5[lang]["nav_arch"])}</a><a href="{ABOUT_PATH[lang]}">{E(V6[lang]["nav_about"])}</a><a href="{PARTNER_PATH[lang]}">{E(V6[lang]["nav_partner"])}</a><a href="{PATH[lang]}privacy/">{E(T0["privacy"])}</a></div>
-<p class="note">{E(T0["rights"])} · {E(V3[lang]["photo_note"])}</p>
+<div class="row"><a href="{PATH[lang]}#notizie">{E(t["nav"][0][1])}</a><a href="{MAG_PATH[lang]}">{E(t["nav"][2][1])}</a><a href="{DOS_PATH[lang]}">{E(DOS_NAV[lang])}</a><a href="{ARCH_PATH[lang]}">{E(V5[lang]["nav_arch"])}</a><a href="{ABOUT_PATH[lang]}">{E(V6[lang]["nav_about"])}</a><a href="{PARTNER_PATH[lang]}">{E(V6[lang]["nav_partner"])}</a><a href="{PATH[lang]}privacy/">{E(LG.LEGAL[lang])}</a></div>
+<p class="note">{E(T0["rights"])} · {E(LG.NOTE[lang])}</p>
 </div></footer>'''
 
 def head(lang, title, desc, canonical, paths, extra="", preload="", robots="index, follow, max-image-preview:large"):
@@ -115,9 +116,9 @@ def head(lang, title, desc, canonical, paths, extra="", preload="", robots="inde
 def intro(lang):
     F = {k: E(v[lang]) for k, v in FILM.items()}
     years = "".join(f'<button type="button" data-t="{t}">{y}</button>' for y, t, _, _ in YEARS)
-    cues = json.dumps(CUES[lang], ensure_ascii=False).replace("</", "<\\/")
+    cues = json.dumps(LG.cues(lang, CUES[lang]), ensure_ascii=False).replace("</", "<\\/")
     return f'''<div id="intro" class="intro" role="dialog" aria-label="{F["name"]}" hidden>
-<div class="istage"><video muted playsinline preload="none" data-h="/assets/film/di-mano-in-mano.mp4" data-v="/assets/film/di-mano-in-mano-telefono.mp4"></video></div>
+<div class="istage"><video muted playsinline preload="none" data-h="/assets/film/di-mano-in-mano.mp4" data-v="/assets/film/di-mano-in-mano-telefono.mp4"></video>{LG.film_label(lang)}</div>
 <div class="ifoot"><p class="icap"></p><div class="iyears">{years}<span class="ibar" aria-hidden="true"><i></i></span></div>
 <div class="ibtn"><button type="button" class="isnd" aria-pressed="false" data-on="{F["on"]}" data-off="{F["off"]}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>{F["on"]}</span></button><button type="button" class="iskip">{F["enter"]}{ARROW}</button></div></div>
 <script type="application/json" id="lk-film">{cues}</script>
@@ -127,12 +128,7 @@ PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path
 def hands(lang):
     fig = "".join(f'<li class="hcard"><img src="/assets/film/{y}.jpg" alt="" width="1200" height="800" loading="lazy" decoding="async"><p class="hy">{y}</p><div><h3>{E(h[lang])}</h3><p>{E(x[lang])}</p></div></li>' for y, _, h, x in YEARS)
     return f'''<section class="hands" data-sc aria-label="{E(FILM["name"][lang])}"><div class="hpin"><ol class="htrack">
-<li class="hhead"><p class="kick">{E(FILM["name"][lang])}</p><h2>{E(HANDS["h"][lang])}</h2><p class="lead">{E(HANDS["p"][lang])}</p><button type="button" class="playfilm"><i>{PLAY}</i>{E(FILM["watch"][lang])}</button></li>{fig}</ol></div></section>'''
-
-HERO = PHOTOS_EXTRA["hero"]
-def hero_img():
-    set_ = ", ".join(f"/ph/{HERO}/{w}.jpg {w}w" for w in (800, 1200, 1600, 2400))
-    return f'<img class="bg" src="/ph/{HERO}/1600.jpg" srcset="{set_}" sizes="100vw" alt="" width="2400" height="1600" fetchpriority="high" decoding="async">'
+<li class="hhead"><p class="kick">{E(FILM["name"][lang])}</p><h2>{E(HANDS["h"][lang])}</h2><p class="lead">{E(HANDS["p"][lang])}</p><button type="button" class="playfilm"><i>{PLAY}</i>{E(FILM["watch"][lang])}</button><p class="ainote">{E(LG.STILLS[lang])}</p></li>{fig}</ol></div></section>'''
 
 def statement(lang):
     words = V4[lang]["statement"].split(" ")
@@ -159,7 +155,7 @@ def home(lang, R):
     verify = '<meta name="google-site-verification" content="Nhh57hsvGAoDE3nefVYqBQiwecqTltAQScATgcve8bI">\n' if lang == "it" else ""
     kw = f'<meta name="keywords" content="{E(KEYWORDS[lang])}">\n'
     preload = f'<link rel="preload" as="image" href="/ph/{HERO}/1600.jpg" imagesrcset="' + ", ".join(f"/ph/{HERO}/{w}.jpg {w}w" for w in (800, 1200, 1600, 2400)) + '" imagesizes="100vw">\n<script src="/assets/js/avvio.js?v=' + V + '"></script>\n'
-    bio = "".join(f"<p>{E(p)}</p>" for p in t["bio"])
+    bio = "".join(f"<p>{E(p)}</p>" for p in LG.A[lang]["bio"])
     return head(lang, T0["title"], T0["desc"], SITE + PATH[lang], PATH, verify + kw + jsonld6(lang) + "\n", preload) + f'''
 <body class="home">
 {intro(lang)}
@@ -167,13 +163,15 @@ def home(lang, R):
 <main id="main">
 <section class="hero" data-sc>
 <div class="hero-pin">
-{hero_img()}
+{LG.hero_bg()}
 <div class="shade" aria-hidden="true"></div>
 <div class="wrap">
 <p class="kick">{E(t["kicker"])}</p>
-<h1><span class="l1"><span>{E(T0["hero_l1"])}</span></span> <span class="l2"><span>{E(T0["hero_l2"])}</span></span></h1>
+<p class="echo">{E(LG.ECHO[lang])}</p>
+<h1><span class="l1"><span>{E(LG.HERO[lang][0])}</span></span> <span class="l2"><span>{E(LG.HERO[lang][1])}</span></span></h1>
 <div class="hbase"><p class="slogan">{E(t["slogan"])}</p><button type="button" class="playfilm"><i>{PLAY}</i>{E(FILM["watch"][lang])}</button></div>
 </div>
+<p class="ainote hnote">{E(LG.STILLS[lang])}</p>
 <span class="cue" aria-hidden="true"></span>
 </div>
 </section>
@@ -370,7 +368,7 @@ def issue(lang):
 <p class="kick">{E(t3["mag_issue"])}</p>
 <h1>{E(t3["mag_h"])}</h1>
 <p class="lead">{E(t3["mag_p"])}</p>
-<div class="btns"><a class="btn solid" href="{MAG_PATH[lang]}n0/sfoglia/">{E(t["mag_open"])}</a><a class="btn" href="/LINKARCO_N00_Dicembre2026_IT.pdf">PDF IT</a><a class="btn" href="/LINKARCO_N00_December2026_EN.pdf">PDF EN</a></div>
+<div class="btns"><a class="btn solid" href="{MAG_PATH[lang]}n0/sfoglia/">{E(t["mag_open"])}</a><a class="btn" href="/LINKARCO_N00_Dicembre2026_IT.pdf">PDF IT</a><a class="btn" href="/LINKARCO_N00_December2026_EN.pdf">PDF EN</a></div><p class="ainote">{E(LG.ISSUE[lang])}</p>
 <nav class="toc" aria-label="{E(t["toc"])}"><p class="kick">{E(t["toc"])}</p><ol>{toc}</ol></nav>
 </div>
 <a class="mh-cover" href="{MAG_PATH[lang]}n0/sfoglia/"><span class="book"><img src="/assets/img/{cover}.jpg" alt="LINKARCO · {E(t3["mag_issue"])}" width="900" height="1273" fetchpriority="high"></span></a>
@@ -392,7 +390,7 @@ def issue(lang):
 </div></section>
 <section class="vid"><div class="wrap">
 <div class="shead rv"><div><p class="kick">{E(t["video_k"])}</p><h2>{E(t["video_h"])}</h2></div></div>
-<div class="films">{films}</div>
+<div class="films">{films}</div><p class="ainote">{E(LG.ISSUE[lang])}</p>
 </div></section>
 </main>
 {footer(lang)}
@@ -420,18 +418,8 @@ def reader(lang):
 '''
 
 def privacy(lang):
-    title, parts = PRIVACY[lang]
-    parts = list(parts) + [PRIVACY_SUB[lang]]
-    body = "".join(f"<h2>{E(h)}</h2><p>{E(p)}</p>" for h, p in parts)
     paths = {l: PATH[l] + "privacy/" for l in LANGS}
-    return head(lang, f"{title} · LINKARCO", title, SITE + paths[lang], paths) + f'''
-<body class="page-light">
-{header(lang, paths)}
-<main id="main" class="wrap narrow textpage"><p class="kick">LINKARCO</p><h1>{E(title)}</h1>{body}</main>
-{footer(lang)}
-</body>
-</html>
-'''
+    return textpage(lang, paths, f"{LG.LEGAL[lang]} · LINKARCO", LG.LEGAL[lang], LG.legal_inner(lang))
 
 def write(rel, s):
     p = os.path.join(ROOT, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -454,17 +442,9 @@ def textpage(lang, paths, title, desc, inner, ld=""):
 '''
 
 def about_page(lang):
-    v = V6[lang]; t = V4[lang]
-    bio = "".join(f"<p>{E(p)}</p>" for p in t["bio"])
-    code = "".join(f"<li><b>{E(h)}.</b> {E(p)}</li>" for h, p in v["code"])
-    inner = f'''<p class="kick">LINKARCO</p><h1>{E(v["about_h"])}</h1><p class="lead">{E(v["about_lead"])}</p>
-<h2>{E(v["mission_h"])}</h2><p>{E(v["mission_p"])}</p>
-<h2>{E(v["director_h"])}</h2><div class="about-mini"><img src="/assets/img/gianluca-salin.jpg" alt="Gianluca Salin" width="180" height="180" loading="lazy"><div><p class="role">{E(t["about_role"])}</p>{bio}</div></div>
-<h2 id="codice">{E(v["code_h"])}</h2><ul class="code">{code}</ul>
-<h2>{E(v["contact_h"])}</h2><p>{E(v["contact_p"])}</p>
-<p class="write"><a class="link" href="mailto:editor@linkarco.com">editor@linkarco.com{ARROW}</a> <a class="link" href="https://www.linkedin.com/company/linkarco" rel="noopener" target="_blank">LinkedIn{ARROW}</a></p>'''
+    v = V6[lang]
     ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "AboutPage", "url": SITE + ABOUT_PATH[lang], "name": v["about_title"], "inLanguage": lang, "about": {"@id": SITE + "/#org"}, "mainEntity": {"@id": SITE + "/#editor"}}, ensure_ascii=False) + "</script>\n"
-    return textpage(lang, ABOUT_PATH, v["about_title"], v["about_desc"], inner, ld)
+    return textpage(lang, ABOUT_PATH, v["about_title"], LG.A[lang]["desc"], LG.about_inner(lang), ld).replace('class="wrap narrow textpage"', 'class="wrap textpage chis"')
 
 def partner_page(lang):
     v = V6[lang]

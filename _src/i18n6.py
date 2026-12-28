@@ -30,7 +30,7 @@ V6 = {
   "why": ["Notizie ogni mattina in italiano, inglese, francese e tedesco.", "Un archivio permanente e ricercabile di opere, investimenti e progetti.", "Un pubblico internazionale con radici italiane.", "Un tono sobrio, elegante e indipendente."],
   "formats_h": "Le formule",
   "formats": [
-    ["La newsletter, presentata da", "Il nome e il logo del partner in testa a «LINKARCO · La settimana», la newsletter del venerdì."],
+    ["La newsletter, presentata da", "Il nome e il logo del partner in testa a «LINKARCO · La settimana», la newsletter del venerdì. Per ora solo per i lettori in Italia."],
     ["L'Osservatorio LINKARCO", "Ogni mese, i numeri delle opere e degli investimenti raccontati dalla rivista, per Paese e per settore. Un solo partner per edizione."],
     ["Dossier in collaborazione", "Un approfondimento su un tema (logistica, data center, rigenerazione urbana, energia), con contenuti verificati dalla redazione e la dicitura «in collaborazione con»."],
     ["Spazio in prima pagina", "Una presenza fissa e discreta, sempre distinta dalle notizie."]],
@@ -67,7 +67,7 @@ V6 = {
   "why": ["News every morning in Italian, English, French and German.", "A permanent, searchable archive of projects, investments and developments.", "An international audience with Italian roots.", "A measured, elegant and independent tone."],
   "formats_h": "Formats",
   "formats": [
-    ["The newsletter, presented by", "The partner's name and logo at the top of “LINKARCO · The week”, our Friday newsletter."],
+    ["The newsletter, presented by", "The partner's name and logo at the top of “LINKARCO · The week”, our Friday newsletter. For now, readers in Italy only."],
     ["The LINKARCO Observatory", "Every month, the figures behind the projects and investments covered by the magazine, by country and sector. One partner per edition."],
     ["Joint dossiers", "An in-depth report on one theme (logistics, data centres, urban regeneration, energy), with content checked by the editors and labelled “in partnership with”."],
     ["Homepage presence", "A fixed, discreet presence, always kept distinct from the news."]],
@@ -104,7 +104,7 @@ V6 = {
   "why": ["L'actualité chaque matin en italien, anglais, français et allemand.", "Des archives permanentes et consultables sur les ouvrages, investissements et projets.", "Un public international aux racines italiennes.", "Un ton sobre, élégant et indépendant."],
   "formats_h": "Les formules",
   "formats": [
-    ["La newsletter, présentée par", "Le nom et le logo du partenaire en tête de « LINKARCO · La semaine », la newsletter du vendredi."],
+    ["La newsletter, présentée par", "Le nom et le logo du partenaire en tête de « LINKARCO · La semaine », la newsletter du vendredi. Pour l'instant, uniquement pour les lecteurs en Italie."],
     ["L'Observatoire LINKARCO", "Chaque mois, les chiffres des ouvrages et investissements racontés par le magazine, par pays et par secteur. Un seul partenaire par édition."],
     ["Dossiers en partenariat", "Un approfondissement sur un thème (logistique, centres de données, régénération urbaine, énergie), avec des contenus vérifiés par la rédaction et la mention « en partenariat avec »."],
     ["Présence en page d'accueil", "Une présence fixe et discrète, toujours distincte de l'actualité."]],
@@ -141,7 +141,7 @@ V6 = {
   "why": ["Nachrichten jeden Morgen auf Italienisch, Englisch, Französisch und Deutsch.", "Ein dauerhaftes, durchsuchbares Archiv zu Bauwerken, Investitionen und Projekten.", "Ein internationales Publikum mit italienischen Wurzeln.", "Ein zurückhaltender, eleganter und unabhängiger Ton."],
   "formats_h": "Die Formate",
   "formats": [
-    ["Die Newsletter, präsentiert von", "Name und Logo des Partners an der Spitze von „LINKARCO · Die Woche“, unserer Freitags-Newsletter."],
+    ["Die Newsletter, präsentiert von", "Name und Logo des Partners an der Spitze von „LINKARCO · Die Woche“, unserer Freitags-Newsletter. Derzeit nur für Leser in Italien."],
     ["Das LINKARCO-Observatorium", "Jeden Monat die Zahlen zu den Bauwerken und Investitionen, über die das Magazin berichtet, nach Land und Branche. Ein Partner pro Ausgabe."],
     ["Dossiers in Zusammenarbeit", "Eine Vertiefung zu einem Thema (Logistik, Rechenzentren, Stadterneuerung, Energie), mit von der Redaktion geprüften Inhalten und dem Hinweis „in Zusammenarbeit mit“."],
     ["Präsenz auf der Startseite", "Ein fester, dezenter Platz, stets klar von den Nachrichten getrennt."]],
