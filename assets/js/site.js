@@ -23,7 +23,7 @@
       };
       var sound = function (on) { v.muted = !on; snd.setAttribute('aria-pressed', String(on)); snd.querySelector('span').textContent = snd.getAttribute(on ? 'data-off' : 'data-on'); };
       var start = function (withSound, from) {
-        open = true; back = from || null; intro.hidden = false; root.style.overflow = 'hidden';
+        open = true; back = from || null; intro.hidden = false; intro.classList.add('ai'); root.style.overflow = 'hidden';
         var src = v.getAttribute(w.innerWidth < w.innerHeight ? 'data-v' : 'data-h');
         if (v.getAttribute('src') !== src) v.src = src; else v.currentTime = 0;
         sound(!!withSound);
@@ -34,6 +34,7 @@
       };
       v.addEventListener('timeupdate', function () {
         var t = v.currentTime, line = '';
+        if (t >= 4) intro.classList.remove('ai'); // la scritta "AI content" resta quattro secondi
         CUES.forEach(function (c) { if (t >= c[0] && t < c[1]) line = c[2]; });
         if (line !== last) { last = line; cap.classList.toggle('on', !!line); if (line) cap.textContent = line; }
         years.forEach(function (y, k) { var a = +y.getAttribute('data-t'), b = years[k + 1] ? +years[k + 1].getAttribute('data-t') : 53; y.classList.toggle('on', t >= a && t < b); y.classList.toggle('past', t >= a); });

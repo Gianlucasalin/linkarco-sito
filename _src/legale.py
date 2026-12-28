@@ -3,7 +3,7 @@
 Uso: python3 _src/legale.py   (riscrive solo le parti interessate nelle pagine già pronte)"""
 import html, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V_OLD, V = "5.2", "5.3"
+V_OLD, V = "5.3", "5.4"
 LANGS = ["it", "en", "fr", "de"]
 ABOUT = {"it": "chi-siamo", "en": "en/about", "fr": "fr/a-propos", "de": "de/ueber-uns"}
 PRIV = {"it": "privacy", "en": "en/privacy", "fr": "fr/privacy", "de": "de/privacy"}
@@ -12,11 +12,8 @@ PARTNER = {"it": "partner", "en": "en/partners", "fr": "fr/partenaires", "de": "
 NLIT = {"it": "Per ora solo per i lettori in Italia.", "en": "For now, readers in Italy only.", "fr": "Pour l&#x27;instant, uniquement pour les lecteurs en Italie.", "de": "Derzeit nur für Leser in Italien."}
 HOME = {"it": "", "en": "en", "fr": "fr", "de": "de"}
 LEGAL = {"it": "Note legali e privacy", "en": "Legal notice and privacy", "fr": "Mentions légales et confidentialité", "de": "Impressum und Datenschutz"}
-FILM = {
- "it": "Film realizzato con intelligenza artificiale. Persone e luoghi sono immaginari.",
- "en": "Film made with artificial intelligence. People and places are fictional.",
- "fr": "Film réalisé avec l'intelligence artificielle. Personnages et lieux fictifs.",
- "de": "Mit künstlicher Intelligenz erstellter Film. Personen und Orte sind fiktiv."}
+# Scritta in inglese, uguale in tutte le lingue: resta nei primi quattro secondi del film.
+FILM = "AI content"
 # La prima pagina riparte dall'ultima frase del film: dal disegno, all'alba del cantiere, all'arcata del 2040.
 HERO = {"it": ("Il domani", "in cantiere."), "en": ("Tomorrow", "under construction."), "fr": ("Demain", "en chantier."), "de": ("Zukunft", "im Bau.")}
 ECHO = {"it": "E domani, in altre mani.", "en": "And tomorrow, other hands.", "fr": "Et demain, entre d'autres mains.", "de": "Und morgen in anderen Händen."}
@@ -175,7 +172,7 @@ def one(s, a, b, p):
     assert s.count(a) == 1, (p, s.count(a), a[:70]); return s.replace(a, b)
 def main_(s, cls, inner):
     i = s.index("<main"); j = s.index("</main>"); return s[:i] + f'<main id="main" class="{cls}">{inner}' + s[j:]
-def film_label(l): return f'<p class="iai">{E(FILM[l])}</p>'
+def film_label(): return f'<p class="iai" lang="en">{E(FILM)}</p>'
 
 if __name__ == "__main__":
     for l in LANGS:
@@ -187,10 +184,11 @@ if __name__ == "__main__":
         s = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*', lambda m: m[1] + E(LEGAL[l]), s); wr(p, s)
         p = os.path.join(HOME[l], "index.html"); s = rd(p)
         if 'class="iai"' not in s:
-            s = one(s, "</video></div>\n<div class=\"ifoot\">", "</video>" + film_label(l) + "</div>\n<div class=\"ifoot\">", p)
+            s = one(s, "</video></div>\n<div class=\"ifoot\">", "</video>" + film_label() + "</div>\n<div class=\"ifoot\">", p)
             i = s.index('<li class="hhead">'); j = s.index("</li>", i); s = s[:j] + f'<p class="ainote">{E(STILLS[l])}</p>' + s[j:]
             wr(p, s)
         p = os.path.join(HOME[l], "index.html"); s = rd(p); c = HERO[l]
+        s = re.sub(r'<p class="iai"[^>]*>[^<]*</p>', lambda m: film_label(), s)
         s = re.sub(r'(<div class="hero-pin">\n)(?:<img class="bg[^>]*>)+', lambda m: m[1] + hero_bg(), s)
         s = re.sub(r'(<div class="wrap">\n<p class="kick">[^<]*</p>\n)(?:<p class="echo">[^<]*</p>\n)?<h1>.*?</h1>', lambda m: m[1] + f'<p class="echo">{E(ECHO[l])}</p>\n<h1><span class="l1"><span>{E(c[0])}</span></span> <span class="l2"><span>{E(c[1])}</span></span></h1>', s, count=1)
         if 'class="ainote hnote"' not in s: s = one(s, '<span class="cue" aria-hidden="true"></span>', f'<p class="ainote hnote">{E(STILLS[l])}</p>\n<span class="cue" aria-hidden="true"></span>', p)

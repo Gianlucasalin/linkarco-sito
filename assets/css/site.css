@@ -712,7 +712,8 @@ html.film-on{overflow:hidden;background:#000}
 /* Chi siamo 5.2 e indicazioni sui filmati */
 .istage{display:flex;flex-direction:column}
 .istage video{position:static;flex:1 1 0;min-height:0}
-.iai{order:-1;flex:none;margin:0;padding:calc(12px + env(safe-area-inset-top)) 20px 10px;color:var(--a90);font:500 12px/1.4 var(--sans);text-align:center;text-wrap:balance}
+.iai{position:absolute;top:calc(18px + env(safe-area-inset-top));right:calc(20px + env(safe-area-inset-right));margin:0;color:var(--avorio);text-shadow:0 0 3px #000,0 1px 8px #000;font:500 12px/1 var(--sans);letter-spacing:.04em;opacity:0;transition:opacity .3s;pointer-events:none}
+.intro.ai .iai{opacity:1}
 .ainote{font:400 13px/1.5 var(--sans);opacity:.8;margin-top:22px}
 .textpage.chis{max-width:1080px}
 .chis h1{font-size:clamp(38px,5.6vw,72px);line-height:1.02;max-width:17ch;margin:14px 0 28px;text-wrap:balance}
