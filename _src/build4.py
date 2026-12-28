@@ -8,6 +8,7 @@ from i18n3 import V3, PHOTO_RULES, COUNTRY_PHOTO, CAT_PHOTO
 from i18n4 import V4, V5, ARCH_PATH, TOPICS, MAG_PATH, ART_PATH, CATEGORY_EXTRA, PHOTOS_EXTRA, CAT_PHOTO_EXTRA, ITALIA_SEED, PRIVACY_SUB
 import build3
 from build3 import feature1, feature2, feature3, num, cnt, KEYWORDS, jsonld, alternates, ARROW
+from i18n6 import V6, ABOUT_PATH, PARTNER_PATH
 
 SRC = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(SRC, "..", "site"))
@@ -17,9 +18,10 @@ NEWS.setdefault("italia", ITALIA_SEED)
 PHOTOS = json.load(open(os.path.join(SRC, "photos.json")))
 PHOTOS.update(PHOTOS_EXTRA)
 E = lambda s: html.escape(str(s), quote=True)
-V = "4.2"
+V = "4.3"
 for l in LANGS:
     T[l].update(EXTRA[l])
+    V4[l]["sub_p"] = V6[l]["sub_p"]
 CATS = dict(CATEGORY); CATS.update(CATEGORY_EXTRA)
 CATP = dict(CAT_PHOTO); CATP.update(CAT_PHOTO_EXTRA)
 build3.V = V
@@ -28,7 +30,9 @@ def i18n_data():
     return {"MONTHS": MONTHS, "COUNTRY": COUNTRY, "CATEGORY": CATS, "PHOTOS": PHOTOS, "PHOTO_RULES": PHOTO_RULES,
             "COUNTRY_PHOTO": COUNTRY_PHOTO, "CAT_PHOTO": CATP, "ART": ART_PATH,
             "T": {l: {"source": T[l]["source"], "updated": T[l]["updated"], "undated": V3[l]["undated"], "published": V4[l]["published"],
-                      "src": V4[l]["src"], "more": V4[l]["more"], "title": T[l]["title"]} for l in LANGS},
+                      "src": V4[l]["src"], "more": V4[l]["more"], "title": T[l]["title"],
+                      "editorial": V6[l]["editorial"], "osservatorio": V6[l]["osservatorio"], "ed_by": V6[l]["ed_by"], "ed_read": V6[l]["ed_read"]} for l in LANGS},
+            "ABOUT": ABOUT_PATH, "PARTNER": PARTNER_PATH, "LOCALE": LOCALE, "PATH": PATH,
             "HOMES": {PATH[l]: l for l in LANGS}, "WORLDS": {ARCH_PATH[l]: l for l in LANGS}, "ARTS": {ART_PATH[l]: l for l in LANGS},
             "ARCH": ARCH_PATH, "OLD_WORLD": {WORLD_PATH[l]: ARCH_PATH[l] for l in LANGS},
             "TOPICS": [[k, cats, lab] for k, cats, lab in TOPICS]}
@@ -53,8 +57,8 @@ ICON_IN = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><p
 
 def header(lang, paths, home=False):
     t = V4[lang]
-    def href(h): return MAG_PATH[lang] if h == "MAG" else ARCH_PATH[lang] if h == "ARCH" else ((h if home else PATH[lang] + h))
-    links = "".join(f'<a href="{href(h)}">{E(n)}</a>' for h, n in t["nav"])
+    def href(h): return MAG_PATH[lang] if h == "MAG" else ARCH_PATH[lang] if h == "ARCH" else ABOUT_PATH[lang] if h == "#chi" else ((h if home else PATH[lang] + h))
+    links = "".join(f'<a href="{href(h)}">{E(n)}</a>' for h, n in t["nav"]) + f'<a class="nav-sub" href="{"" if home else PATH[lang]}#iscriviti">{E(V6[lang]["nav_sub"])}</a>'
     return f'''<a class="skip" href="#main">{E(T[lang]["skip"])}</a>
 <header class="top{'' if home else ' solid'}"><div class="wrap">
 <a class="mark" href="{PATH[lang]}">LINKARCO</a>
@@ -70,7 +74,7 @@ def footer(lang):
 <div class="fmark">LINKARCO</div>
 <p class="fslogan">{E(t["slogan"])}</p>
 <div class="social"><a href="mailto:editor@linkarco.com" aria-label="Email · editor@linkarco.com">{ICON_MAIL}</a><a href="https://www.linkedin.com/company/linkarco" rel="noopener" target="_blank" aria-label="LinkedIn">{ICON_IN}</a></div>
-<div class="row"><a href="{PATH[lang]}#notizie">{E(t["nav"][0][1])}</a><a href="{MAG_PATH[lang]}">{E(t["nav"][2][1])}</a><a href="{ARCH_PATH[lang]}">{E(V5[lang]["nav_arch"])}</a><a href="{PATH[lang]}privacy/">{E(T0["privacy"])}</a></div>
+<div class="row"><a href="{PATH[lang]}#notizie">{E(t["nav"][0][1])}</a><a href="{MAG_PATH[lang]}">{E(t["nav"][2][1])}</a><a href="{ARCH_PATH[lang]}">{E(V5[lang]["nav_arch"])}</a><a href="{ABOUT_PATH[lang]}">{E(V6[lang]["nav_about"])}</a><a href="{PARTNER_PATH[lang]}">{E(V6[lang]["nav_partner"])}</a><a href="{PATH[lang]}privacy/">{E(T0["privacy"])}</a></div>
 <p class="note">{E(T0["rights"])} · {E(V3[lang]["photo_note"])}</p>
 </div></footer>'''
 
@@ -123,11 +127,11 @@ def statement(lang):
     words = V4[lang]["statement"].split(" ")
     return "".join(f'<span>{E(w)}</span> ' for w in words)
 
-def subscribe(lang, ok=None):
+def subscribe(lang, ok=None, h=None):
     t = V4[lang]
     return f'''<section id="iscriviti" class="sub">
 <div class="wrap subgrid">
-<div class="rv"><p class="kick">{E(t["sub_k"])}</p><h2>{E(t["sub_h"])}</h2><p class="lead">{E(t["sub_p"])}</p></div>
+<div class="rv"><p class="kick">{E(t["sub_k"])}</p><h2>{E(h or t["sub_h"])}</h2><p class="lead">{E(t["sub_p"])}</p></div>
 <form class="subform rv" method="post" action="/iscrizione" accept-charset="utf-8">
 <input type="hidden" name="lang" value="{lang}">
 <label class="hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
@@ -145,7 +149,7 @@ def home(lang, R):
     kw = f'<meta name="keywords" content="{E(KEYWORDS[lang])}">\n'
     preload = f'<link rel="preload" as="image" href="/ph/{HERO}/1600.jpg" imagesrcset="' + ", ".join(f"/ph/{HERO}/{w}.jpg {w}w" for w in (800, 1200, 1600, 2400)) + '" imagesizes="100vw">\n'
     bio = "".join(f"<p>{E(p)}</p>" for p in t["bio"])
-    return head(lang, T0["title"], T0["desc"], SITE + PATH[lang], PATH, verify + kw + jsonld(lang) + "\n", preload) + f'''
+    return head(lang, T0["title"], T0["desc"], SITE + PATH[lang], PATH, verify + kw + jsonld6(lang) + "\n", preload) + f'''
 <body class="home">
 {intro(lang)}
 {header(lang, PATH, home=True)}
@@ -179,6 +183,8 @@ def home(lang, R):
 <div class="italy-row" id="lk-italia">{R["italia"]}</div>
 </div>
 </section>
+
+<section id="editoriale" class="edit" hidden><div class="wrap" id="lk-editoriale"></div></section>
 
 <section class="magteaser" data-sc>
 <div class="wrap mt-grid">
@@ -276,6 +282,7 @@ def article_page(lang, body, title, desc, url):
 <main id="main"><div id="lk-article">{body}</div>
 <p class="more"><a class="btn" href="{ARCH_PATH[lang]}">{E(V5[lang]["nav_arch"])}</a></p>
 </main>
+{subscribe(lang, h=V6[lang]["art_sub_h"])}
 {footer(lang)}
 </body>
 </html>
@@ -412,9 +419,51 @@ def write(rel, s):
     p = os.path.join(ROOT, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(s)
 
+def jsonld6(lang):
+    s = jsonld(lang)
+    a = '{"@type": "Organization", "@id": "' + SITE + '/#org"'
+    assert a in s
+    return s.replace(a, '{"@type": "NewsMediaOrganization", "@id": "' + SITE + '/#org", "foundingDate": "2026", "publishingPrinciples": "' + SITE + ABOUT_PATH["it"] + '#codice", "correctionsPolicy": "' + SITE + ABOUT_PATH["it"] + '#codice", "ethicsPolicy": "' + SITE + ABOUT_PATH["it"] + '#codice", "address": {"@type": "PostalAddress", "addressLocality": "Roma", "addressCountry": "IT"}, "areaServed": ["IT", "Europe", "World"]')
+
+def textpage(lang, paths, title, desc, inner, ld=""):
+    return head(lang, title, desc, SITE + paths[lang], paths, ld) + f'''
+<body class="page-light">
+{header(lang, paths)}
+<main id="main" class="wrap narrow textpage">{inner}</main>
+{footer(lang)}
+</body>
+</html>
+'''
+
+def about_page(lang):
+    v = V6[lang]; t = V4[lang]
+    bio = "".join(f"<p>{E(p)}</p>" for p in t["bio"])
+    code = "".join(f"<li><b>{E(h)}.</b> {E(p)}</li>" for h, p in v["code"])
+    inner = f'''<p class="kick">LINKARCO</p><h1>{E(v["about_h"])}</h1><p class="lead">{E(v["about_lead"])}</p>
+<h2>{E(v["mission_h"])}</h2><p>{E(v["mission_p"])}</p>
+<h2>{E(v["director_h"])}</h2><div class="about-mini"><img src="/assets/img/gianluca-salin.jpg" alt="Gianluca Salin" width="180" height="180" loading="lazy"><div><p class="role">{E(t["about_role"])}</p>{bio}</div></div>
+<h2 id="codice">{E(v["code_h"])}</h2><ul class="code">{code}</ul>
+<h2>{E(v["contact_h"])}</h2><p>{E(v["contact_p"])}</p>
+<p class="write"><a class="link" href="mailto:editor@linkarco.com">editor@linkarco.com{ARROW}</a> <a class="link" href="https://www.linkedin.com/company/linkarco" rel="noopener" target="_blank">LinkedIn{ARROW}</a></p>'''
+    ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "AboutPage", "url": SITE + ABOUT_PATH[lang], "name": v["about_title"], "inLanguage": lang, "about": {"@id": SITE + "/#org"}, "mainEntity": {"@id": SITE + "/#editor"}}, ensure_ascii=False) + "</script>\n"
+    return textpage(lang, ABOUT_PATH, v["about_title"], v["about_desc"], inner, ld)
+
+def partner_page(lang):
+    v = V6[lang]
+    why = "".join(f"<li>{E(x)}</li>" for x in v["why"])
+    fm = "".join(f"<li><b>{E(h)}.</b> {E(p)}</li>" for h, p in v["formats"])
+    subj = {"it": "Partner LINKARCO", "en": "LINKARCO partnership", "fr": "Partenariat LINKARCO", "de": "Partnerschaft LINKARCO"}[lang]
+    inner = f'''<p class="kick">LINKARCO</p><h1>{E(v["partner_h"])}</h1><p class="lead">{E(v["partner_lead"])}</p>
+<h2>{E(v["why_h"])}</h2><ul class="code">{why}</ul>
+<h2>{E(v["formats_h"])}</h2><ul class="code">{fm}</ul>
+<h2>{E(v["founding_h"])}</h2><p>{E(v["founding_p"])}</p>
+<h2>{E(v["rules_h"])}</h2><p>{E(v["rules_p"])}</p>
+<p class="write"><a class="btn" href="mailto:editor@linkarco.com?subject={E(subj)}">{E(v["partner_cta"])}{ARROW}</a></p>'''
+    return textpage(lang, PARTNER_PATH, v["partner_title"], v["partner_desc"], inner)
+
 def sitemap():
     today = NEWS["updated"]; urls = []
-    groups = [(PATH, "daily", "1.0"), (ARCH_PATH, "daily", "0.9"), (mag_paths(), "monthly", "0.9"), (mag_paths("n0/"), "monthly", "0.8"), (mag_paths("n0/sfoglia/"), "monthly", "0.6"), ({l: PATH[l] + "privacy/" for l in LANGS}, "yearly", "0.2")]
+    groups = [(PATH, "daily", "1.0"), (ARCH_PATH, "daily", "0.9"), (mag_paths(), "monthly", "0.9"), (mag_paths("n0/"), "monthly", "0.8"), (mag_paths("n0/sfoglia/"), "monthly", "0.6"), (ABOUT_PATH, "monthly", "0.7"), (PARTNER_PATH, "monthly", "0.5"), ({l: PATH[l] + "privacy/" for l in LANGS}, "yearly", "0.2")]
     for paths, freq, pr in groups:
         for l in LANGS:
             alts = "".join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{SITE}{paths[a]}"/>' for a in LANGS) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{paths["en"]}"/>'
@@ -441,6 +490,9 @@ if __name__ == "__main__":
         write(os.path.join(ART_PATH[l].strip("/"), "_", "index.html"), article_page(l, "", T[l]["title"], T[l]["desc"], SITE + ART_PATH[l]))
         for a in RR[l]["articles"]:
             write(os.path.join(ART_PATH[l].strip("/"), a["id"], "index.html"), article_page(l, a["html"], a["title"], a["desc"], SITE + ART_PATH[l] + a["id"] + "/"))
-    write("sitemap.xml", sitemap())
+    for l in LANGS:
+        write(os.path.join(ABOUT_PATH[l].strip("/"), "index.html"), about_page(l))
+        write(os.path.join(PARTNER_PATH[l].strip("/"), "index.html"), partner_page(l))
+    write("sitemap-pages.xml", sitemap())
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
     print("ok", len(RR["it"]["articles"]), "articoli")

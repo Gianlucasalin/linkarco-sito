@@ -505,3 +505,26 @@ section{padding:110px 0}
  .atopics::-webkit-scrollbar{display:none}.atopics button{flex:none}
  .acount{margin-left:0;width:100%}
 }
+/* v4.3 · newsletter in primo piano, editoriale, Chi siamo e Partner */
+.nav a.nav-sub{border:1px solid var(--oro);padding:8px 14px;color:var(--oro-c)}
+.nav a.nav-sub::after{display:none}
+.nav a.nav-sub:hover{background:var(--oro);color:var(--nero)}
+.panel a.nav-sub{color:var(--oro)}
+.edit{background:var(--avorio);color:var(--nero);padding:20px 0 90px}
+.edit .ed-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:center;border-top:1px solid rgba(14,14,14,.18);padding-top:46px}
+.edit .kick{color:var(--rosso)}
+.edit h2{font:600 clamp(30px,3.2vw,46px)/1.08 var(--serif);margin:12px 0 16px}
+.edit h2 a{color:inherit;text-decoration:none}
+.edit .lead{color:var(--n80)}
+.edit .ed-ph img{width:100%;height:auto;display:block;filter:grayscale(1)}
+.edit .link{color:var(--rosso)}
+.art-h .byline{font:500 12px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rosso);margin-top:10px}
+.textpage .lead{font-size:20px;line-height:1.55;color:var(--n80)}
+.textpage ul.code{margin:12px 0 0;padding-left:20px}
+.textpage ul.code li{margin:10px 0;color:var(--n80);line-height:1.6}
+.textpage .write{margin-top:30px;display:flex;gap:26px;flex-wrap:wrap}
+.textpage .link{color:var(--rosso)}
+.about-mini{display:flex;gap:26px;align-items:flex-start}
+.about-mini img{width:120px;height:120px;border-radius:50%;object-fit:cover;flex:none}
+.about-mini .role{font:500 12px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--rosso);margin-bottom:8px}
+@media (max-width:900px){.edit .ed-card{grid-template-columns:1fr;gap:28px}.about-mini{flex-direction:column}}

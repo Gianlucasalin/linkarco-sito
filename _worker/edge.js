@@ -1,10 +1,14 @@
 // LINKARCO · Worker di Cloudflare: serve il sito, aggiunge le protezioni, le notizie del giorno e le fotografie.
-import { news, italia, archive, article, findItem, fmtDate, esc, idxEntry } from './render.mjs';
+import { news, italia, archive, article, findItem, fmtDate, esc, idxEntry, itemId, articleHead, editorialBox } from './render.mjs';
+
+const SITE = 'https://www.linkarco.com';
+const BEACON = '2c963449cced47c4af3f31b65bd218b3';
+const INDEXNOW_KEY = 'e663afbd90b243bb782fb8b7959fcc23';
 
 const BASE = 'https://raw.githubusercontent.com/Gianlucasalin/linkarco-sito/';
 let ORIGIN = BASE + 'cloudflare';
 const SECURITY = {
-  'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+  'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self' https://static.cloudflareinsights.com; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
@@ -104,7 +108,11 @@ async function articlePage(env, path, id, request) {
   const loc = it[lang] || it.en || {};
   const html = article(L, it, lang, latest.items || []);
   const canon = `https://www.linkarco.com${path}`;
+  const H = articleHead(L, it, lang, SITE);
   const rw = new HTMLRewriter()
+    .on('head', { element(el) { el.append(H.html, { html: true }); } })
+    .on('meta[property="og:image"]', { element(el) { el.setAttribute('content', H.image); } })
+    .on('meta[property="og:type"]', { element(el) { el.setAttribute('content', 'article'); } })
     .on('title', { element(el) { el.setInnerContent(`${loc.title || ''} · LINKARCO`); } })
     .on('meta[name="description"]', { element(el) { el.setAttribute('content', loc.text || ''); } })
     .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', loc.title || ''); } })
@@ -141,7 +149,7 @@ async function subscribe(request, env, url) {
   return secure(new Response(null, { status: 303, headers: { Location: `${LANG_PATH[lang]}?iscritto=${ok ? 1 : 0}#iscriviti`, 'Cache-Control': 'no-store' } }));
 }
 
-export default {
+const handler = {
   async fetch(request, env) {
     ORIGIN = BASE + (/^[0-9a-f]{40}$/.test(env.REF || '') ? env.REF : 'cloudflare');
     const url = new URL(request.url);
@@ -151,6 +159,8 @@ export default {
     let path;
     try { path = decodeURIComponent(url.pathname); } catch (e) { return secure(new Response('Bad request', { status: 400 })); }
     if (path.includes('..') || PRIVATE.test(path)) return secure(new Response('Not found', { status: 404 }));
+
+    if (path === '/sitemap.xml' || path === '/sitemap-articles.xml' || path === '/sitemap-news.xml') { const sm = await sitemaps(env, path); if (sm) return sm; }
 
     const ph = /^\/ph\/([a-z0-9-]{2,40})\/(\d{3,4})\.jpg$/.exec(path);
     if (ph) return photo(ph[1], +ph[2]);
@@ -211,6 +221,12 @@ export default {
             const I = Array.isArray(data.italia) && data.italia.length ? italia(L, data.italia, lang) : '';
             rw = rw.on('#lk-news', { element(el) { el.setInnerContent(N, { html: true }); } });
             if (I) rw = rw.on('#lk-italia', { element(el) { el.setInnerContent(I, { html: true }); } });
+            const eds = await kvNews(env, 'editorials');
+            const ed = eds && eds.items[0];
+            if (ed && ed[lang]) {
+              const EB = editorialBox(L, ed, lang);
+              rw = rw.on('#editoriale', { element(el) { el.removeAttribute('hidden'); } }).on('#lk-editoriale', { element(el) { el.setInnerContent(EB, { html: true }); } });
+            }
           } else {
             const A = archive(L, data, lang);
             rw = rw.on('#lk-archive', { element(el) { el.setInnerContent(A, { html: true }); } });
@@ -223,5 +239,125 @@ export default {
     const extra = { 'Cache-Control': path.startsWith('/assets/') ? 'public, max-age=86400' : 'public, max-age=3600' };
     if (ext === 'pdf') extra['Content-Disposition'] = 'inline';
     return secure(resp, extra);
+  },
+};
+
+
+// ---------- Chi legge: persone, motori di ricerca, robot ----------
+const SE = /googlebot|google-inspectiontool|googleother|storebot-google|bingbot|bingpreview|adidxbot|baiduspider|yandex|duckduckbot|applebot|petalbot|sogou|seznambot|yeti\/|naver|qwant|mojeek|exabot|360spider|coccocbot|nexus 5x build\/mmb29p/;
+const AI = /gptbot|chatgpt|oai-searchbot|claudebot|claude-|anthropic|perplexity|ccbot|bytespider|amazonbot|meta-external|facebookbot|reflectionbot|keenable|shapbot|cohere|diffbot|youbot|ai2bot|timpibot|riverbot|exasearchbot|exa\.ai|mistral|deepseek|google-extended/;
+const SOC = /facebookexternalhit|linkedinbot|twitterbot|whatsapp|telegram|slack|discord|skype|iframely|embedly|pinterest|redditbot|prefetch proxy/;
+const SEO = /ahrefs|semrush|mj12|dotbot|censys|uptime|yuzby|sitecheck|pingdom|statuscake|zgrab|masscan|nmap|expanse|paloalto|understory|ct research|netcraft|dataforseo|serpstat|blexbot|barkrowler|internet-measurement|leakix|bitsight|wp-admin|wp-login|\.php|http:\/\//;
+const TOOL = /python|curl|wget|go-http|httpx|axios|node-fetch|undici|java\/|okhttp|libwww|scrapy|headless|phantom|puppeteer|playwright|selenium|networkingextension|bot|crawl|spider|slurp|scan|check/;
+const BROWSER = /((chrome|crios|firefox|fxios|version)\/\d+.*(safari|mobile|gecko))|firefox\/\d+|samsungbrowser|edg\/|opr\/|gsa\//i;
+export function visitor(ua) {
+  const u = (ua || '').toLowerCase();
+  if (SE.test(u)) return 'search';
+  if (AI.test(u)) return 'ai';
+  if (SOC.test(u)) return 'social';
+  if (SEO.test(u)) return 'seo';
+  if (!u || TOOL.test(u) || !BROWSER.test(ua)) return 'other';
+  const m = /chrome\/(\d+)/.exec(u);
+  if ((m && +m[1] < 110) || /iphone os 13_2_3/.test(u)) return 'suspect';
+  return 'human';
+}
+function botName(ua) {
+  const m = /([a-z0-9-]*(?:bot|spider|crawler)[a-z0-9-]*)/i.exec(ua || '');
+  if (/nexus 5x build\/mmb29p/i.test(ua || '')) return 'Googlebot';
+  return m ? m[1].slice(0, 40) : '';
+}
+function section(path, status) {
+  if (status === 404) return '404';
+  if (/^\/((en|fr|de)\/)?$/.test(path)) return 'home';
+  if (/\/(notizie|news|actualites|nachrichten)\/[a-z0-9]{6,12}\/$/.test(path)) return 'article';
+  if (/\/(archivio|archive|archives|archiv)\//.test(path)) return 'archive';
+  if (/\/(rivista|magazine|magazin)\//.test(path)) return 'magazine';
+  if (/\/(chi-siamo|about|a-propos|ueber-uns)\//.test(path)) return 'about';
+  if (/\/(partner|partners|partenaires)\//.test(path)) return 'partner';
+  return 'other';
+}
+function track(env, request, path, status) {
+  try {
+    if (!env.TRAFFIC) return;
+    const ua = request.headers.get('User-Agent') || '';
+    const cls = visitor(ua);
+    const lang = /^\/(en|fr|de)\//.exec(path);
+    env.TRAFFIC.writeDataPoint({ blobs: [cls, cls === 'human' || cls === 'suspect' ? '' : botName(ua), (request.cf && request.cf.country) || '', lang ? lang[1] : 'it', section(path, status), path.slice(0, 120), (request.headers.get('Referer') || '').replace(/^https?:\/\//, '').split('/')[0].slice(0, 60)], doubles: [1], indexes: [cls] });
+  } catch (e) {}
+}
+
+// ---------- Sitemap: pagine, tutti gli articoli in 4 lingue, Google News ----------
+const xesc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+const LANGS4 = ['it', 'en', 'fr', 'de'];
+async function sitemaps(env, path) {
+  const L = await i18n();
+  const hdr = { 'Content-Type': TYPES.xml, 'Cache-Control': 'public, max-age=1800' };
+  const today = new Date().toISOString().slice(0, 10);
+  if (path === '/sitemap.xml') {
+    const x = ['sitemap-pages.xml', 'sitemap-articles.xml', 'sitemap-news.xml'].map((f) => `<sitemap><loc>${SITE}/${f}</loc><lastmod>${today}</lastmod></sitemap>`).join('');
+    return secure(new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${x}</sitemapindex>\n`, { headers: hdr }));
+  }
+  if (!env.NEWS) return null;
+  if (path === '/sitemap-articles.xml') {
+    const idx = (await env.NEWS.get('idx:it', 'json')) || { items: [] };
+    const eds = (await kvNews(env, 'editorials')) || { items: [] };
+    const rows = [...eds.items.map((e) => ({ id: itemId(e), d: e.date || e.added })), ...idx.items];
+    const seen = new Set(), out = [];
+    for (const e of rows) {
+      if (!e.id || seen.has(e.id)) continue; seen.add(e.id);
+      const alts = LANGS4.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${L.ART[l]}${e.id}/"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${L.ART.en}${e.id}/"/>`;
+      for (const l of LANGS4) out.push(`<url><loc>${SITE}${L.ART[l]}${e.id}/</loc>${alts}${/^\d{4}-\d{2}-\d{2}$/.test(e.d || '') ? `<lastmod>${e.d}</lastmod>` : ''}</url>`);
+    }
+    return secure(new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${out.join('\n')}\n</urlset>\n`, { headers: hdr }));
+  }
+  if (path === '/sitemap-news.xml') {
+    const cut = new Date(Date.now() - 2 * 86400e3).toISOString().slice(0, 10);
+    const latest = (await kvNews(env, 'latest')) || {};
+    const arch = (await kvNews(env, 'archive')) || {};
+    const eds = (await kvNews(env, 'editorials')) || { items: [] };
+    const all = [...eds.items, ...(latest.items || []), ...(latest.italia || []), ...(arch.items || [])];
+    const seen = new Set(), out = [];
+    for (const it of all) {
+      const id = itemId(it), pub = it.added || it.date || '';
+      if (seen.has(id) || pub < cut) continue; seen.add(id);
+      for (const l of LANGS4) {
+        const loc = it[l]; if (!loc || !loc.title) continue;
+        out.push(`<url><loc>${SITE}${L.ART[l]}${id}/</loc><news:news><news:publication><news:name>LINKARCO</news:name><news:language>${l}</news:language></news:publication><news:publication_date>${xesc(pub)}</news:publication_date><news:title>${xesc(loc.title)}</news:title></news:news></url>`);
+      }
+    }
+    return secure(new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${out.join('\n')}\n</urlset>\n`, { headers: hdr }));
+  }
+  return null;
+}
+
+// ---------- IndexNow: ogni mattina segnala le pagine nuove a Bing, Yandex, Seznam, Naver e agli altri motori aderenti ----------
+async function indexNow(env) {
+  const L = await i18n();
+  const latest = (await kvNews(env, 'latest')) || {};
+  const eds = (await kvNews(env, 'editorials')) || { items: [] };
+  const urls = new Set([`${SITE}/`, `${SITE}/en/`, `${SITE}/fr/`, `${SITE}/de/`]);
+  for (const it of [...(latest.items || []), ...(latest.italia || []), ...eds.items.slice(0, 1)]) for (const l of LANGS4) urls.add(`${SITE}${L.ART[l]}${itemId(it)}/`);
+  const r = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify({ host: 'www.linkarco.com', key: INDEXNOW_KEY, keyLocation: `${SITE}/${INDEXNOW_KEY}.txt`, urlList: [...urls].slice(0, 10000) }) });
+  if (env.NEWS) await env.NEWS.put('ix:last', JSON.stringify({ ts: new Date().toISOString(), status: r.status, urls: urls.size, updated: latest.updated || '' }));
+  return r.status;
+}
+
+const beacon = () => new HTMLRewriter().on('body', { element(el) { el.append(`<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${BEACON}"}'></script>`, { html: true }); } });
+
+export default {
+  async fetch(request, env, ctx) {
+    let resp = await handler.fetch(request, env);
+    let path = '/';
+    try { path = decodeURIComponent(new URL(request.url).pathname); } catch (e) {}
+    const ct = resp.headers.get('Content-Type') || '';
+    if (ct.startsWith('text/html') && request.method === 'GET') {
+      track(env, request, path, resp.status);
+      if (resp.status === 200 || resp.status === 404) resp = beacon().transform(resp);
+    }
+    return resp;
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(indexNow(env).catch(async (e) => { if (env.NEWS) await env.NEWS.put('ix:last', JSON.stringify({ ts: new Date().toISOString(), error: String(e).slice(0, 200) })); }));
   },
 };

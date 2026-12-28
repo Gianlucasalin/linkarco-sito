@@ -168,7 +168,7 @@
       var href = C.art + e.id + '/';
       var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.d || '');
       var date = m ? '<time class="adate" datetime="' + e.d + '"><b>' + (+m[3]) + '</b><span>' + esc(C.months[+m[2] - 1]) + '</span></time>' : '<span class="adate"></span>';
-      var key = e.img && photos[e.img] ? e.img : (C.catphoto[e.c] || 'cantiere');
+      var key = e.img && (photos[e.img] || /^photo-[0-9]{6,16}-[0-9a-f]{6,16}$/.test(e.img)) ? e.img : (C.catphoto[e.c] || 'cantiere');
       var ph = '/ph/' + encodeURIComponent(key) + '/';
       return '<article class="arow">' + date + '<div class="atx"><p class="tag">' + esc(isIt(e) ? cname('IT') : cname(e.k)) + ' · ' + esc(C.cats[e.c] || '') + '</p>' +
         '<h3><a href="' + href + '">' + mark(e.t, terms) + '</a></h3><p class="ax">' + mark(e.x, terms) + '</p><p class="meta">' + mark(e.src, terms) + '</p></div>' +

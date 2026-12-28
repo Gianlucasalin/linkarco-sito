@@ -106,11 +106,14 @@ export function article(L, it, lang, related) {
   const A = (L.ARCH || {})[lang];
   const isIt = it.country === 'IT' || it.section === 'italia';
   const where = esc(cname(L, isIt ? 'IT' : it.country, lang)), what = esc(catName(L, it.category, lang));
-  const tag = A ? `<a href="${A}?a=${isIt ? 'it' : 'w'}">${where}</a> · <a href="${A}?t=${topicOf(L, it.category)}">${what}</a>` : `${where} · ${what}`;
+  let tag = A ? `<a href="${A}?a=${isIt ? 'it' : 'w'}">${where}</a> · <a href="${A}?t=${topicOf(L, it.category)}">${what}</a>` : `${where} · ${what}`;
+  const ed = it.section === 'editoriale' || it.section === 'osservatorio';
+  if (ed) tag = esc(T[it.section === 'osservatorio' ? 'osservatorio' : 'editorial'] || '');
+  const byline = ed ? `<p class="byline">${esc(it.byline || T.ed_by || 'LINKARCO')}</p>` : '';
   const more = (related || []).filter((r) => itemId(r) !== itemId(it)).slice(0, 3).map((r) => card(L, r, lang, 'card', used)).join('');
-  return `<header class="art-h"><div class="wrap narrow"><p class="tag">${tag}</p><h1>${esc(loc.title)}</h1><p class="lead">${esc(loc.text)}</p><p class="meta">${date ? `${esc(T.published)} ${esc(date)} · ` : ''}${esc(T.src)}: ${esc(it.source)}</p></div></header>` +
+  return `<header class="art-h"><div class="wrap narrow"><p class="tag">${tag}</p><h1>${esc(loc.title)}</h1><p class="lead">${esc(loc.text)}</p>${byline}<p class="meta">${date ? `${esc(T.published)} ${esc(date)} · ` : ''}${esc(T.src)}: ${esc(it.source)}</p></div></header>` +
     `<figure class="art-ph">${img(ph, '100vw', true)}${kpiHtml(kpi(it, lang), lang)}</figure>` +
-    `<div class="wrap narrow art-body">${body}<p class="srcline">${esc(T.src)}: <a href="${esc(safeUrl(it.url))}" rel="noopener nofollow" target="_blank">${esc(it.source)} ↗</a></p></div>` +
+    `<div class="wrap narrow art-body">${body}${ed ? (Array.isArray(it.sources) && it.sources.length ? `<p class="srcline">${esc(T.src)}: ${it.sources.map((x) => `<a href="${esc(safeUrl(x.url))}" rel="noopener nofollow" target="_blank">${esc(x.name)} ↗</a>`).join(' · ')}</p>` : '') : `<p class="srcline">${esc(T.src)}: <a href="${esc(safeUrl(it.url))}" rel="noopener nofollow" target="_blank">${esc(it.source)} ↗</a></p>`}</div>` +
     (more ? `<section class="art-more"><div class="wrap"><h2 class="gh"><span>${esc(T.more)}</span></h2><div class="cards">${more}</div></div></section>` : '');
 }
 
@@ -133,7 +136,7 @@ export function archRow(L, e, lang) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.d || '');
   const date = m ? `<time class="adate" datetime="${e.d}"><b>${+m[3]}</b><span>${esc(L.MONTHS[lang][+m[2] - 1])}</span></time>` : '<span class="adate"></span>';
   const where = e.k === 'IT' || e.s === 'i' ? cname(L, 'IT', lang) : cname(L, e.k, lang);
-  const key = e.img && L.PHOTOS[e.img] ? e.img : ((L.CAT_PHOTO[e.c] || [])[0] || 'cantiere');
+  const key = e.img && (L.PHOTOS[e.img] || PHOTO_ID.test(e.img)) ? e.img : ((L.CAT_PHOTO[e.c] || [])[0] || 'cantiere');
   const ph = L.PHOTOS[key] || key;
   return `<article class="arow">${date}<div class="atx"><p class="tag">${esc(where)} · ${esc(catName(L, e.c, lang))}</p><h3><a href="${href}">${esc(e.t)}</a></h3><p class="ax">${esc(e.x)}</p><p class="meta">${esc(e.src)}</p></div>` +
     `<a class="aph" href="${href}" tabindex="-1" aria-hidden="true"><img src="${photoSrc(ph, 480)}" srcset="${photoSrc(ph, 480)} 480w, ${photoSrc(ph, 800)} 800w" sizes="(max-width: 700px) 30vw, 220px" alt="" width="480" height="320" loading="lazy" decoding="async"></a></article>`;
@@ -156,4 +159,38 @@ export function archive(L, data, lang) {
 export function findItem(lists, id) {
   for (const list of lists) for (const it of (list || [])) if (itemId(it) === id) return it;
   return null;
+}
+
+// L'editoriale (o l'Osservatorio) in prima pagina.
+export function editorialBox(L, it, lang) {
+  const loc = it[lang] || it.en || {};
+  const T = L.T[lang];
+  const used = new Set();
+  const key = photoFor(L, it, used);
+  const ph = L.PHOTOS[key] || key;
+  const href = artUrl(L, it, lang);
+  const kick = T[it.section === 'osservatorio' ? 'osservatorio' : 'editorial'] || '';
+  const date = fmtDate(L, it.date || it.added, lang);
+  return `<div class="ed-card rv"><div><p class="kick">${esc(kick)}${date ? ' · ' + esc(date) : ''}</p><h2><a href="${href}">${esc(loc.title)}</a></h2><p class="lead">${esc(loc.text)}</p><p class="write"><a class="link" href="${href}">${esc(T.ed_read || '')} →</a></p></div><a class="ed-ph" href="${href}" tabindex="-1" aria-hidden="true">${img(ph, '(max-width: 900px) 100vw, 45vw', false)}</a></div>`;
+}
+
+// Intestazione SEO di un articolo: lingue alternative, anteprime social e dati strutturati per Google News.
+export function articleHead(L, it, lang, site) {
+  const id = itemId(it);
+  const langs = ['it', 'en', 'fr', 'de'].filter((l) => it[l] && it[l].title);
+  const alt = langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${site}${L.ART[l]}${id}/">`).join('') +
+    `<link rel="alternate" hreflang="x-default" href="${site}${L.ART[langs.includes('en') ? 'en' : lang]}${id}/">`;
+  const loc = it[lang] || it.en || {};
+  const key = photoFor(L, it, new Set());
+  const ph = `${site}/ph/${encodeURIComponent(L.PHOTOS[key] || key)}/1200.jpg`;
+  const date = it.date || it.added || '';
+  const ed = it.section === 'editoriale' || it.section === 'osservatorio';
+  const ld = { '@context': 'https://schema.org', '@type': ed ? 'OpinionNewsArticle' : 'NewsArticle', headline: String(loc.title || '').slice(0, 110), description: loc.text || '',
+    inLanguage: lang, datePublished: date, dateModified: it.added || date, image: [ph], mainEntityOfPage: `${site}${L.ART[lang]}${id}/`,
+    author: { '@type': 'Organization', name: 'LINKARCO', url: site + '/' }, publisher: { '@id': site + '/#org', '@type': 'NewsMediaOrganization', name: 'LINKARCO', logo: { '@type': 'ImageObject', url: site + '/apple-touch-icon.png' } },
+    isAccessibleForFree: true, articleSection: ed ? (L.T[lang].editorial || '') : catName(L, it.category, lang),
+    contentLocation: it.country && it.country.length === 2 ? { '@type': 'Place', name: cname(L, it.country, lang) } : undefined,
+    isBasedOn: !ed && /^https:\/\//.test(it.url || '') ? it.url : undefined };
+  const json = JSON.stringify(ld).replace(/</g, '\\u003c');
+  return { image: ph, html: alt + `<meta property="article:published_time" content="${esc(date)}"><meta name="news_keywords" content="${esc(catName(L, it.category, lang))}, ${esc(cname(L, it.country, lang))}, LINKARCO"><script type="application/ld+json">${json}</script>` };
 }
