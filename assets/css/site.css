@@ -758,3 +758,9 @@ html.film-on{overflow:hidden;background:#000}
 .icap{font-size:clamp(21px,2vw,29px);line-height:1.25}
 @media (min-width:1001px){.ifoot{row-gap:8px;padding-top:14px}.icap{grid-column:1/-1;text-align:center;min-height:36px}.iyears{grid-column:2}.ibtn{grid-column:3}}
 @media (min-width:761px) and (min-height:641px){html:is([lang=it],[lang=fr]) .hero h1{font-size:min(11.6vw,160px)}}
+.art-h .byline a{color:inherit;text-decoration:underline;text-underline-offset:4px}
+.art-body .own{margin:40px 0 8px;padding:26px 30px 28px;background:var(--nero,#0E0E0E);color:#ECE7DD}
+.art-body .own h2{font:700 24px/1.2 var(--serif);color:#E0C27A;margin:0 0 10px}
+.art-body .own p{font-size:19px;margin:0}
+.art-body .own p::first-letter{font:inherit!important;float:none!important;margin:0!important;color:inherit!important}
+@media(max-width:700px){.art-body .own{padding:22px 20px 24px}}
