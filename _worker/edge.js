@@ -179,6 +179,8 @@ const handler = {
     if (path.includes('..') || PRIVATE.test(path)) return secure(new Response('Not found', { status: 404 }));
 
     if (path === '/sitemap.xml' || path === '/sitemap-articles.xml' || path === '/sitemap-news.xml') { const sm = await sitemaps(env, path); if (sm) return sm; }
+    const fd = /^\/(?:(en|fr|de)\/)?feed\.xml$/.exec(path);
+    if (fd) { const f = await feed(env, fd[1] || 'it'); if (f) return f; }
 
     const ph = /^\/ph\/([a-z0-9-]{2,40})\/(\d{3,4})\.jpg$/.exec(path);
     if (ph) return photo(ph[1], +ph[2]);
@@ -353,6 +355,29 @@ async function sitemaps(env, path) {
     return secure(new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${out.join('\n')}\n</urlset>\n`, { headers: hdr }));
   }
   return null;
+}
+
+// ---------- Feed RSS per lingua: le ultime notizie per lettori di feed, aggregatori e Google News ----------
+const RSS_DESC = { it: 'Il mensile di chi costruisce. Grandi opere, project management, investimenti e real estate: ogni giorno le notizie che contano, dal mondo e dall\'Italia.',
+  en: 'The monthly for those who build. Megaprojects, project management, investment and real estate: the news that matters every day, from Italy and the world.',
+  fr: 'Le mensuel de ceux qui construisent. Grands ouvrages, gestion de projet, investissement et immobilier : chaque jour l\'actualité qui compte, d\'Italie et du monde.',
+  de: 'Das Monatsmagazin für alle, die bauen. Großprojekte, Projektmanagement, Investitionen und Immobilien: jeden Tag die Nachrichten, die zählen, aus Italien und der Welt.' };
+async function feed(env, lang) {
+  if (!env.NEWS) return null;
+  const L = await i18n();
+  const idx = (await env.NEWS.get('idx:' + lang, 'json')) || { items: [] };
+  const self = `${SITE}${lang === 'it' ? '' : '/' + lang}/feed.xml`;
+  const home = `${SITE}${LANG_PATH[lang]}`;
+  const rfc = (d) => { const t = /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? new Date(d + 'T06:30:00Z') : null; return t ? t.toUTCString() : ''; };
+  const items = idx.items.filter((e) => e.id && e.t).slice(0, 50).map((e) => {
+    const link = `${SITE}${L.ART[lang]}${e.id}/`;
+    const cat = ((L.CATEGORY || {})[e.c] || {})[lang] || '';
+    const pd = rfc(e.d);
+    return `<item><title>${xesc(e.t)}</title><link>${link}</link><guid isPermaLink="true">${link}</guid>${pd ? `<pubDate>${pd}</pubDate>` : ''}${cat ? `<category>${xesc(cat)}</category>` : ''}<description>${xesc(e.x || '')}</description></item>`;
+  }).join('\n');
+  const last = rfc((idx.items[0] || {}).d) || new Date().toUTCString();
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel><title>LINKARCO</title><link>${home}</link><atom:link href="${self}" rel="self" type="application/rss+xml"/><description>${xesc(RSS_DESC[lang])}</description><language>${lang}</language><copyright>© LINKARCO · Gianluca Salin</copyright><lastBuildDate>${last}</lastBuildDate><ttl>360</ttl><image><url>${SITE}/apple-touch-icon.png</url><title>LINKARCO</title><link>${home}</link></image>\n${items}\n</channel></rss>\n`;
+  return secure(new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=1800' } }));
 }
 
 // ---------- IndexNow: ogni mattina segnala le pagine nuove a Bing, Yandex, Seznam, Naver e agli altri motori aderenti ----------
