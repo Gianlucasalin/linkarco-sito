@@ -3,7 +3,7 @@
 Uso: python3 _src/legale.py   (riscrive solo le parti interessate nelle pagine già pronte)"""
 import html, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V_OLD, V = "5.4", "5.5"
+V_OLD, V = "5.5", "5.6"
 LANGS = ["it", "en", "fr", "de"]
 ABOUT = {"it": "chi-siamo", "en": "en/about", "fr": "fr/a-propos", "de": "de/ueber-uns"}
 PRIV = {"it": "privacy", "en": "en/privacy", "fr": "fr/privacy", "de": "de/privacy"}
@@ -198,7 +198,8 @@ if __name__ == "__main__":
         s = re.sub(r'<p class="iai"[^>]*>[^<]*</p>', lambda m: film_label(), s)
         s = re.sub(r'(<div class="hero-pin">\n)(?:<img class="bg[^>]*>)+', lambda m: m[1] + hero_bg(), s)
         s = re.sub(r'(<div class="wrap">\n<p class="kick">[^<]*</p>\n)(?:<p class="echo">[^<]*</p>\n)?<h1>.*?</h1>', lambda m: m[1] + f'<p class="echo">{E(ECHO[l])}</p>\n<h1><span class="l1"><span>{E(c[0])}</span></span> <span class="l2"><span>{E(c[1])}</span></span></h1>', s, count=1)
-        if 'class="ainote hnote"' not in s: s = one(s, '<span class="cue" aria-hidden="true"></span>', f'<p class="ainote hnote">{E(STILLS[l])}</p>\n<span class="cue" aria-hidden="true"></span>', p)
+        # Gianluca, 28/12/2026: nessuna scritta fissa sotto "Guarda il film"; resta "AI content" nel film e la nota nella pagina legale
+        s = re.sub(r'<p class="ainote hnote">[^<]*</p>\n?', '', s); s = s.replace(f'<p class="ainote">{E(STILLS[l])}</p>', '')
         s = re.sub(r'(id="lk-film">)(.*?)(</script>)', lambda m: m[1] + json.dumps(cues(l, json.loads(m[2])), ensure_ascii=False) + m[3], s)
         i = s.index('id="chi"'); j = s.index("</h2>", i) + 5; k = s.index('<p class="write">', j)
         s = s[:j] + "".join(f"<p>{E(x)}</p>" for x in A[l]["bio"]) + "\n" + s[k:]; wr(p, s)

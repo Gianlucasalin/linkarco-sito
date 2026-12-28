@@ -22,7 +22,7 @@ NEWS.setdefault("italia", ITALIA_SEED)
 PHOTOS = json.load(open(os.path.join(SRC, "photos.json")))
 PHOTOS.update(PHOTOS_EXTRA)
 E = lambda s: html.escape(str(s), quote=True)
-V = "5.5"
+V = "5.6"
 LAZY = 'loading="lazy"'
 for l in LANGS:
     T[l].update(EXTRA[l])
@@ -128,7 +128,7 @@ PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path
 def hands(lang):
     fig = "".join(f'<li class="hcard"><img src="/assets/film/{y}.jpg" alt="" width="1200" height="800" loading="lazy" decoding="async"><p class="hy">{y}</p><div><h3>{E(h[lang])}</h3><p>{E(x[lang])}</p></div></li>' for y, _, h, x in YEARS)
     return f'''<section class="hands" data-sc aria-label="{E(FILM["name"][lang])}"><div class="hpin"><ol class="htrack">
-<li class="hhead"><p class="kick">{E(FILM["name"][lang])}</p><h2>{E(HANDS["h"][lang])}</h2><p class="lead">{E(HANDS["p"][lang])}</p><button type="button" class="playfilm"><i>{PLAY}</i>{E(FILM["watch"][lang])}</button><p class="ainote">{E(LG.STILLS[lang])}</p></li>{fig}</ol></div></section>'''
+<li class="hhead"><p class="kick">{E(FILM["name"][lang])}</p><h2>{E(HANDS["h"][lang])}</h2><p class="lead">{E(HANDS["p"][lang])}</p><button type="button" class="playfilm"><i>{PLAY}</i>{E(FILM["watch"][lang])}</button></li>{fig}</ol></div></section>'''
 
 def statement(lang):
     words = V4[lang]["statement"].split(" ")
@@ -171,7 +171,6 @@ def home(lang, R):
 <h1><span class="l1"><span>{E(LG.HERO[lang][0])}</span></span> <span class="l2"><span>{E(LG.HERO[lang][1])}</span></span></h1>
 <div class="hbase"><p class="slogan">{E(t["slogan"])}</p><button type="button" class="playfilm"><i>{PLAY}</i>{E(FILM["watch"][lang])}</button></div>
 </div>
-<p class="ainote hnote">{E(LG.STILLS[lang])}</p>
 <span class="cue" aria-hidden="true"></span>
 </div>
 </section>
