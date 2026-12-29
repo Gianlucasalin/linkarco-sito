@@ -183,7 +183,7 @@ function explain(e) {
   if (c === 'server_unavailable' || c === 'upstream_error') return 'Cloudflare non ha risposto in tempo. Premi Aggiorna per vedere se l\'operazione è andata a buon fine prima di riprovare.';
   return 'Errore' + (c ? ' (' + c + ')' : '') + ': ' + ((e && e.message) || e);
 }
-let SERVER = 'Cloudflare API';
+let SERVER = 'Cloudflare API.';
 async function run(code) {
   const wait = setTimeout(() => status('In attesa della tua autorizzazione: Claude dovrebbe mostrarti una richiesta per collegare Cloudflare a questa pagina; tocca Consenti. Se non vedi nessuna richiesta, apri la pagina dal link in fondo, nel browser o nell\'app Claude.'), 12000);
   let r;
