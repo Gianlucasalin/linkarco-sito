@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redazione LINKARCO</title>
+<meta name="claude:search" content="Pannello di redazione per approvare le notizie del giorno di un mensile digitale. Mostra le bozze in attesa con testo, foto e voti, e un pulsante Pubblica per ogni notizia, utilizzabile anche dal telefono. Simile a una coda di approvazione o a un desk editoriale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#10161f);--card:light-dark(#fff,#18212d);--ink:light-dark(#1b2a41,#e9e4da);--mute:light-dark(#5d6573,#9aa3b1);--line:light-dark(#e2dccf,#2a3544);--navy:#1b2a41;--gold:#b08d57;--ok:light-dark(#1f6b45,#6fd19c);--warn:light-dark(#9a3b1b,#ff9a76)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.15;margin:0}
+header{background:var(--navy);color:#f4f1ec;padding:22px 16px 26px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+.brand{font-family:Georgia,serif;letter-spacing:.02em;font-size:15px;color:var(--gold)}
+header h1{font-size:clamp(30px,6vw,44px);margin:6px 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,button{font:inherit;font-size:16px;border-radius:8px;min-height:44px}
+select{padding:0 12px;border:1px solid #3a4a63;background:#24364f;color:#f4f1ec}
+button{padding:0 18px;border:0;cursor:pointer;font-weight:600}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gold{background:var(--gold);color:#1b2a41}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+header .ghost{color:#f4f1ec;border-color:#3a4a63}
+button[disabled]{opacity:.5;cursor:default}
+#status{margin:18px auto 0;font-size:15px;color:var(--mute)}
+#status.err{color:var(--warn)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 0}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sum b{display:block;font-family:Georgia,serif;font-size:28px;font-weight:400}
+.sum span{font-size:13px;color:var(--mute)}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:18px 0;overflow:hidden}
+article .top{padding:16px 18px 6px}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 14px}
+.meta a{color:inherit}
+.tag{font-weight:700}
+.tag.pub{color:var(--ok)}.tag.scart{color:var(--warn)}.tag.att{color:var(--gold)}
+article h2{font-size:clamp(22px,4.5vw,28px);margin:8px 0 8px}
+.lead{font-weight:600;margin:0 0 8px}
+.score{display:flex;align-items:center;gap:12px;padding:10px 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.score .tot{font-family:Georgia,serif;font-size:30px;color:var(--gold)}
+.score .tot small{font-size:14px;color:var(--mute)}
+.bars{flex:1 1 260px;display:grid;gap:4px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:13px}
+.track{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--gold)}
+details{padding:10px 18px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details p{margin:0 0 12px}
+.view{background:light-dark(#f7f3ea,#121a24);border-left:3px solid var(--gold);padding:10px 14px}
+.note{font-size:14px;color:var(--mute);padding:0 18px 6px;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding:12px 18px 18px}
+.links a{color:var(--ink)}
+dialog{border:0;border-radius:14px;padding:22px;max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog h3{font-size:24px;margin-bottom:10px}
+dialog ul{padding-left:18px;margin:8px 0 16px}
+.dlg{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:22px;margin:18px 0;text-align:center;color:var(--mute)}
+footer{font-size:13px;color:var(--mute);padding:10px 0 40px}
+@media(max-width:600px){.sum b{font-size:22px}.row{grid-template-columns:8em minmax(0,1fr) 2em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="brand">LINKARCO</div>
+  <h1>Le notizie di oggi</h1>
+  <div class="bar">
+   <select id="day" aria-label="Bozza del giorno"><option>Caricamento...</option></select>
+   <button id="all" class="gold" disabled>Pubblica le consigliate</button>
+   <button id="reload" class="ghost">Aggiorna</button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <p id="status" role="status">Collegamento all'archivio del sito...</p>
+ <div id="sum" class="sum" hidden></div>
+ <div id="list"></div>
+ <footer>Nulla esce sul sito senza un tuo clic su Pubblica. Le notizie pubblicate compaiono subito in prima pagina, nelle 4 lingue. Per correggere un testo scrivi a Claude nella chat del mattino.</footer>
+</main>
+<dialog id="dlg">
+ <h3 id="dlgT">Pubblicare?</h3>
+ <div id="dlgB"></div>
+ <div class="dlg"><button id="no" class="ghost">Annulla</button><button id="yes" class="gold">Pubblica</button></div>
+</dialog>
+<script>
+{
+const ACC = 'ecebdaf290cd1293e61378c965de1a90';
+const NS = '672e419c4ea148e4b9a9421c2f32aae6';
+const SITE = 'https://www.linkarco.com';
+const LBL = [['interesse','Interesse'],['solidita','Solidità fonti'],['originalita','Contributo nostro'],['chiarezza','Chiarezza'],['lingue','4 lingue'],['foto','Foto'],['google','Norme Google']];
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mcp = null, state = { day: null, draft: null, days: [], busy: false };
+
+// Codice eseguito dal connettore Cloudflare: lettura e pubblicazione.
+const COMMON = `
+const base = '/accounts/${ACC}/storage/kv/namespaces/${NS}';
+const get = async (k) => { try { const v = await cloudflare.request({ method: 'GET', path: base + '/values/' + encodeURIComponent(k) }); return typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { if (String(e.message).includes('404')) return null; throw e; } };
+const put = (k, obj, ttl) => cloudflare.request({ method: 'PUT', path: base + '/values/' + encodeURIComponent(k), query: ttl ? { expiration_ttl: ttl } : undefined, body: JSON.stringify(obj), headers: { 'Content-Type': 'text/plain' } });
+const id = (it) => { let h = 0x811c9dc5; const s = String(it.url || (it.en||{}).title || ''); for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000'+h.toString(36)).slice(-7); };
+`;
+const readCode = (day) => `async () => {${COMMON}
+const P = ${JSON.stringify({ day })};
+const ks = await cloudflare.request({ method: 'GET', path: base + '/keys', query: { prefix: 'bozza:20' } });
+const days = (ks.result || ks).map(k => k.name.slice(6)).filter(d => /^\\d{4}-\\d{2}-\\d{2}$/.test(d)).sort().reverse();
+const day = P.day && days.includes(P.day) ? P.day : days[0];
+if (!day) return { days, day: null, draft: null };
+const draft = await get('bozza:' + day);
+const ix = await get('idx:it');
+const arr = Array.isArray(ix) ? ix : ((ix && ix.items) || []);
+const online = new Set(arr.map(x => x.id));
+for (const n of (draft.news || [])) { n._id = id(n); if (online.has(n._id) && n.stato !== 'scartata') n.stato = 'pubblicata'; }
+return { days, day, draft, total: arr.length };
+}`;
+const publishCode = (day, ids, pub) => `async () => {${COMMON}
+const P = ${JSON.stringify({ day, ids, pub })};
+const BAD = /[\\u2012-\\u2015\\u2018-\\u201f\\u2026\\u00ab\\u00bb\\u00a0\\u00b7\\u2190-\\u21ff]|intelligenza artificiale|artificial intelligence|intelligence artificielle|künstliche|\\bAI\\b|\\bIA\\b|\\bKI\\b/;
+const DAY = P.pub.slice(0, 10);
+const draft = await get('bozza:' + P.day);
+if (!draft) throw new Error('bozza non trovata');
+const pick = (draft.news || []).filter(n => P.ids.includes(id(n)));
+if (!pick.length) throw new Error('nessuna notizia scelta');
+const strip = (n) => { const o = { ...n }; for (const k of ['votes','gaps','note','consigliata','stato','_id','scartata_il']) delete o[k]; return o; };
+const news = pick.map(n => ({ ...strip(n), added: DAY, approved: DAY, pub: P.pub }));
+for (const n of news) for (const l of ['it','en','fr','de']) { if (!n[l] || !n[l].title || !Array.isArray(n[l].body)) throw new Error('testo mancante ' + id(n) + ' ' + l); if (BAD.test(JSON.stringify(n[l]))) throw new Error('caratteri non ammessi in ' + id(n) + ' ' + l); }
+const tot = (n) => ((pick.find(p => id(p) === id(n)) || {}).votes || {}).totale || 0;
+const gen = news.filter(n => n.section !== 'italia').sort((a, b) => tot(b) - tot(a));
+const ita = news.filter(n => n.section === 'italia').sort((a, b) => tot(b) - tot(a));
+const nu = (arr, add) => { const seen = new Set(); return [...add, ...(arr || [])].filter(x => { if (seen.has(x.url)) return false; seen.add(x.url); return true; }); };
+const latest = (await get('latest')) || { items: [], italia: [] };
+latest.items = nu(latest.items, gen).slice(0, 8);
+latest.italia = nu(latest.italia, ita).slice(0, 6);
+latest.updated = DAY;
+await put('latest', latest);
+const archive = (await get('archive')) || { items: [] };
+const lim = new Date(Date.parse(DAY) - 30 * 864e5).toISOString().slice(0, 10);
+archive.items = nu(archive.items, news).filter(x => !x.added || x.added >= lim).slice(0, 300);
+archive.updated = DAY;
+await put('archive', archive);
+const bulk = news.map(n => ({ key: 'art:' + id(n), value: JSON.stringify(n) }));
+let count = 0;
+for (const l of ['it','en','fr','de']) {
+  const ix = (await get('idx:' + l)) || { items: [] };
+  const arr = Array.isArray(ix) ? ix : (ix.items || []);
+  const add = news.map(n => ({ id: id(n), d: n.added, k: n.country, c: n.category, s: n.section === 'italia' ? 'i' : '', img: n.img, src: n.source, t: n[l].title, x: n[l].text }));
+  const seen = new Set();
+  const out = [...add, ...arr].filter(x => { if (seen.has(x.id)) return false; seen.add(x.id); return true; });
+  out.sort((a, b) => (b.d || '').localeCompare(a.d || ''));
+  if (l === 'it') count = out.length;
+  bulk.push({ key: 'idx:' + l, value: JSON.stringify(Array.isArray(ix) ? out : { ...ix, items: out, updated: DAY }) });
+}
+await cloudflare.request({ method: 'PUT', path: base + '/bulk', body: bulk, headers: { 'Content-Type': 'application/json' } });
+for (const n of draft.news) if (P.ids.includes(id(n))) { n.stato = 'pubblicata'; n.pub = P.pub; }
+await put('bozza:' + P.day, draft, 1209600);
+return { ok: true, ids: news.map(id), titles: news.map(n => n.it.title), archive: count };
+}`;
+const discardCode = (day, idv, when) => `async () => {${COMMON}
+const P = ${JSON.stringify({ day, id: idv, when })};
+const draft = await get('bozza:' + P.day);
+for (const n of draft.news) if (id(n) === P.id && n.stato !== 'pubblicata') { n.stato = 'scartata'; n.scartata_il = P.when; }
+await put('bozza:' + P.day, draft, 1209600);
+return { ok: true };
+}`;
+
+function romeNow() {
+  const d = new Date(), o = -d.getTimezoneOffset(), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00${o >= 0 ? '+' : '-'}${p(Math.floor(Math.abs(o)/60))}:${p(Math.abs(o)%60)}`;
+}
+function status(msg, err) { const s = $('status'); s.textContent = msg; s.className = err ? 'err' : ''; }
+function explain(e) {
+  const c = e && e.code;
+  if (c === 'needs_reauth') return 'Il collegamento a Cloudflare è scaduto: ricollegalo da Impostazioni > Connettori di Claude, poi premi Aggiorna.';
+  if (c === 'server_not_connected') return 'Il connettore Cloudflare non è collegato al tuo account Claude: aggiungilo da Impostazioni > Connettori, poi premi Aggiorna.';
+  if (c === 'approval_required' || c === 'permission_denied') return 'Serve il tuo consenso all\'uso del connettore Cloudflare: apri questa pagina su claude.ai e consenti quando richiesto.';
+  if (c === 'rate_limited') return 'Troppe richieste ravvicinate: riprova tra un minuto.';
+  if (c === 'server_unavailable' || c === 'upstream_error') return 'Cloudflare non ha risposto in tempo. Premi Aggiorna per vedere se l\'operazione è andata a buon fine prima di riprovare.';
+  return 'Errore: ' + ((e && e.message) || e);
+}
+async function run(code) {
+  const r = await mcp.callTool('Cloudflare API', 'execute', { account_id: ACC, code });
+  let p = r && r.payload;
+  if (typeof p === 'string') { try { p = JSON.parse(p); } catch (_) {} }
+  if ((p === undefined || p === null) && r && Array.isArray(r.content)) { const t = r.content.find(b => b.type === 'text'); if (t) { try { p = JSON.parse(t.text); } catch (_) { p = t.text; } } }
+  if (p && typeof p === 'object' && 'result' in p && Object.keys(p).length <= 2 && !('draft' in p)) p = p.result;
+  return p;
+}
+function fmtDay(d) { try { return new Date(d + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (_) { return d; } }
+function total(n) { const v = n.votes || {}; if (typeof v.totale === 'number') return v.totale; const xs = LBL.map(([k]) => v[k]).filter(x => typeof x === 'number'); return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 10) / 10 : null; }
+function render() {
+  const { draft, day, days } = state;
+  $('day').innerHTML = days.length ? days.map(d => `<option value="${esc(d)}"${d === day ? ' selected' : ''}>${esc(fmtDay(d))}</option>`).join('') : '<option>Nessuna bozza</option>';
+  const list = $('list'), sum = $('sum');
+  if (!draft || !(draft.news || []).length) { list.innerHTML = '<div class="empty">Nessuna notizia in attesa. La redazione prepara le bozze ogni mattina.</div>'; sum.hidden = true; $('all').disabled = true; return; }
+  const ns = draft.news;
+  const pend = ns.filter(n => !n.stato || n.stato === 'in attesa');
+  const rec = pend.filter(n => n.consigliata !== false && (total(n) === null || total(n) >= 8));
+  sum.hidden = false;
+  sum.innerHTML = `<div><b>${pend.length}</b><span>in attesa</span></div><div><b>${ns.filter(n => n.stato === 'pubblicata').length}</b><span>pubblicate</span></div><div><b>${esc(draft.edition_total ?? (ns.length ? (Math.round(ns.map(total).filter(x => x !== null).reduce((a, b, _, arr) => a + b / arr.length, 0) * 10) / 10 || '-') : '-'))}</b><span>voto edizione</span></div>`;
+  $('all').disabled = state.busy || !rec.length;
+  $('all').textContent = rec.length ? `Pubblica le consigliate (${rec.length})` : 'Pubblica le consigliate';
+  list.innerHTML = ns.map((n, i) => {
+    const it = n.it || {}, v = n.votes || {}, t = total(n);
+    const st = n.stato === 'pubblicata' ? '<span class="tag pub">Pubblicata</span>' : n.stato === 'scartata' ? '<span class="tag scart">Scartata</span>' : '<span class="tag att">In attesa</span>';
+    const body = (it.body || []).map(p => p.startsWith('La lettura di LINKARCO') ? `<p class="view">${esc(p)}</p>` : `<p>${esc(p)}</p>`).join('');
+    const bars = LBL.filter(([k]) => typeof v[k] === 'number').map(([k, l]) => `<div class="row"><span>${l}</span><span class="track"><i style="width:${Math.max(0, Math.min(10, v[k])) * 10}%"></i></span><span>${esc(v[k])}</span></div>`).join('');
+    const img = /^photo-[0-9]{6,16}-[0-9a-f]{6,16}$/.test(n.img || '') ? `${SITE}/ph/${n.img}/1200.jpg` : null;
+    const src = /^https:\/\//.test(n.url || '') ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.source || 'fonte')}</a>` : esc(n.source || '');
+    const live = n.stato === 'pubblicata' ? `<a href="${SITE}/notizie/${esc(n._id)}/" target="_blank" rel="noopener">Apri sul sito</a>` : '';
+    const btns = (!n.stato || n.stato === 'in attesa') ? `<button class="gold" data-pub="${esc(n._id)}"${state.busy ? ' disabled' : ''}>Pubblica</button><button class="ghost" data-del="${esc(n._id)}"${state.busy ? ' disabled' : ''}>Scarta</button>` : '';
+    return `<article><div class="top"><div class="meta">${st}<span>${i + 1} di ${ns.length}</span><span>${esc(n.country || '')}${n.section === 'italia' ? ' · Italia che sorprende' : ''}</span><span>${src}</span></div>
+<h2>${esc(it.title)}</h2><p class="lead">${esc(it.text)}</p></div>
+${t !== null ? `<div class="score"><div class="tot">${esc(t)}<small> / 10</small></div><div class="bars">${bars}</div></div>` : ''}
+${n.gaps ? `<p class="note">Per arrivare a 10: ${esc(n.gaps)}</p>` : ''}${n.note ? `<p class="note">Dati incerti: ${esc(n.note)}</p>` : ''}
+<details><summary>Leggi il testo completo</summary>${body}</details>
+<div class="actions">${btns}<span class="links">${img ? `<a href="${img}" target="_blank" rel="noopener">Vedi la foto</a>` : ''}${img && live ? ' · ' : ''}${live}</span></div></article>`;
+  }).join('');
+}
+async function load(day) {
+  if (!mcp) return;
+  state.busy = true; status('Lettura delle bozze...');
+  try {
+    const r = await run(readCode(day));
+    if (!r || !('days' in r)) throw new Error('risposta inattesa');
+    state.days = r.days; state.day = r.day; state.draft = r.draft; state.busy = false;
+    const pend = r.draft ? (r.draft.news || []).filter(n => !n.stato || n.stato === 'in attesa').length : 0;
+    status(r.day ? `Bozza di ${fmtDay(r.day)}: ${pend ? pend + ' in attesa di approvazione.' : 'nessuna notizia in attesa.'} Archivio: ${r.total} articoli.` : 'Nessuna bozza disponibile.');
+  } catch (e) { state.busy = false; status(explain(e), true); }
+  render();
+}
+function ask(title, html) {
+  return new Promise(res => {
+    $('dlgT').textContent = title; $('dlgB').innerHTML = html;
+    const d = $('dlg'); const done = v => { d.close(); $('yes').onclick = $('no').onclick = null; res(v); };
+    $('yes').onclick = () => done(true); $('no').onclick = () => done(false); d.oncancel = () => done(false);
+    d.showModal();
+  });
+}
+async function publish(ids) {
+  const ns = state.draft.news.filter(n => ids.includes(n._id));
+  if (!ns.length) return;
+  const ok = await ask(ns.length > 1 ? `Pubblicare ${ns.length} notizie?` : 'Pubblicare questa notizia?', `<ul>${ns.map(n => `<li>${esc(n.it && n.it.title)}</li>`).join('')}</ul><p>Usciranno subito sul sito, nelle 4 lingue.</p>`);
+  if (!ok) return;
+  state.busy = true; render(); status('Pubblicazione in corso...');
+  try {
+    const r = await run(publishCode(state.day, ids, romeNow()));
+    if (!r || !r.ok) throw new Error('risposta inattesa');
+    state.busy = false;
+    await load(state.day);
+    status(`Pubblicate ${r.ids.length}: ${r.titles.join(' | ')}. Archivio: ${r.archive} articoli.`);
+  } catch (e) { state.busy = false; status(explain(e) + ' Premi Aggiorna per controllare lo stato prima di riprovare.', true); render(); }
+}
+async function discard(idv) {
+  const n = state.draft.news.find(x => x._id === idv);
+  const ok = await ask('Scartare questa notizia?', `<p>${esc(n && n.it && n.it.title)}</p><p>Non uscirà sul sito. Resta nella bozza come scartata.</p>`);
+  if (!ok) return;
+  state.busy = true; render();
+  try { await run(discardCode(state.day, idv, romeNow())); state.busy = false; await load(state.day); }
+  catch (e) { state.busy = false; status(explain(e), true); render(); }
+}
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || state.busy) return;
+  if (b.dataset.pub) publish([b.dataset.pub]);
+  if (b.dataset.del) discard(b.dataset.del);
+});
+$('all').addEventListener('click', () => {
+  if (!state.draft || state.busy) return;
+  const ids = state.draft.news.filter(n => (!n.stato || n.stato === 'in attesa') && n.consigliata !== false && (total(n) === null || total(n) >= 8)).map(n => n._id);
+  publish(ids);
+});
+$('reload').addEventListener('click', () => load(state.day));
+$('day').addEventListener('change', e => load(e.target.value));
+window.claude?.hot?.snapshot?.(() => ({ day: state.day }));
+const start = async (saved) => {
+  mcp = window.claude ? await window.claude.use('mcp') : null;
+  if (!mcp) { status('Questa pagina funziona aperta in Claude (claude.ai o app), con il connettore Cloudflare collegato.', true); return; }
+  load(saved && saved.day);
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
