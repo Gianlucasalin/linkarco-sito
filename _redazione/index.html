@@ -82,7 +82,7 @@ footer{font-size:13px;color:var(--mute);padding:10px 0 40px}
  <p id="status" role="status">Collegamento all'archivio del sito...</p>
  <div id="sum" class="sum" hidden></div>
  <div id="list"></div>
- <footer>Nulla esce sul sito senza un tuo clic su Pubblica. Le notizie pubblicate compaiono subito in prima pagina, nelle 4 lingue. Per correggere un testo scrivi a Claude nella chat del mattino.</footer>
+ <footer>Nulla esce sul sito senza un tuo clic su Pubblica. Le notizie pubblicate compaiono subito in prima pagina, nelle 4 lingue. Per correggere un testo scrivi a Claude nella chat del mattino. Se la pagina non risponde, aprila da qui: <a href="https://claude.ai/artifact/E7HZcUgu99fHpDgbc4T57m" target="_blank" rel="noopener">Redazione LINKARCO</a>.</footer>
 </main>
 <dialog id="dlg">
  <h3 id="dlgT">Pubblicare?</h3>
@@ -181,10 +181,13 @@ function explain(e) {
   if (c === 'approval_required' || c === 'permission_denied') return 'Serve il tuo consenso all\'uso del connettore Cloudflare: apri questa pagina su claude.ai e consenti quando richiesto.';
   if (c === 'rate_limited') return 'Troppe richieste ravvicinate: riprova tra un minuto.';
   if (c === 'server_unavailable' || c === 'upstream_error') return 'Cloudflare non ha risposto in tempo. Premi Aggiorna per vedere se l\'operazione è andata a buon fine prima di riprovare.';
-  return 'Errore: ' + ((e && e.message) || e);
+  return 'Errore' + (c ? ' (' + c + ')' : '') + ': ' + ((e && e.message) || e);
 }
+let SERVER = 'Cloudflare API';
 async function run(code) {
-  const r = await mcp.callTool('Cloudflare API', 'execute', { account_id: ACC, code });
+  const wait = setTimeout(() => status('In attesa della tua autorizzazione: Claude dovrebbe mostrarti una richiesta per collegare Cloudflare a questa pagina; tocca Consenti. Se non vedi nessuna richiesta, apri la pagina dal link in fondo, nel browser o nell\'app Claude.'), 12000);
+  let r;
+  try { r = await mcp.callTool(SERVER, 'execute', { account_id: ACC, code }); } finally { clearTimeout(wait); }
   let p = r && r.payload;
   if (typeof p === 'string') { try { p = JSON.parse(p); } catch (_) {} }
   if ((p === undefined || p === null) && r && Array.isArray(r.content)) { const t = r.content.find(b => b.type === 'text'); if (t) { try { p = JSON.parse(t.text); } catch (_) { p = t.text; } } }
@@ -223,7 +226,7 @@ ${n.gaps ? `<p class="note">Per arrivare a 10: ${esc(n.gaps)}</p>` : ''}${n.note
   }).join('');
 }
 async function load(day) {
-  if (!mcp) return;
+  if (!mcp) { connect(day); return; }
   state.busy = true; status('Lettura delle bozze...');
   try {
     const r = await run(readCode(day));
@@ -277,11 +280,28 @@ $('all').addEventListener('click', () => {
 $('reload').addEventListener('click', () => load(state.day));
 $('day').addEventListener('change', e => load(e.target.value));
 window.claude?.hot?.snapshot?.(() => ({ day: state.day }));
-const start = async (saved) => {
-  mcp = window.claude ? await window.claude.use('mcp') : null;
-  if (!mcp) { status('Questa pagina funziona aperta in Claude (claude.ai o app), con il connettore Cloudflare collegato.', true); return; }
-  load(saved && saved.day);
-};
+const LINK = 'https://claude.ai/artifact/E7HZcUgu99fHpDgbc4T57m';
+let connecting = false;
+async function connect(day) {
+  if (connecting) return;
+  connecting = true;
+  status('Collegamento a Cloudflare in corso...');
+  const slow = setTimeout(() => status('Il collegamento sta richiedendo tempo. Se dopo un minuto non succede nulla, apri la pagina da questo indirizzo: ' + LINK), 15000);
+  try {
+    mcp = window.claude && window.claude.use ? await window.claude.use('mcp') : null;
+  } catch (_) { mcp = null; }
+  clearTimeout(slow);
+  connecting = false;
+  if (!mcp) { status('Questa vista non permette il collegamento a Cloudflare. Apri la pagina da questo indirizzo, nel browser o nell\'app Claude: ' + LINK, true); return; }
+  try {
+    const lt = await mcp.listTools();
+    const srv = (lt.servers || []).find(s => (s.tools || []).some(t => t.name === 'execute') && /cloudflare/i.test(s.server));
+    if (srv) SERVER = srv.server;
+    else if (!(lt.servers || []).length) { status('Il connettore Cloudflare non risulta collegato al tuo account Claude (Impostazioni > Connettori). Collegalo e premi Aggiorna.', true); mcp = null; return; }
+  } catch (e) { if (e && e.code === 'held_export') { status(e.message || ('In questa vista i connettori non sono disponibili. Apri: ' + LINK), true); mcp = null; return; } }
+  load(day);
+}
+const start = (saved) => connect(saved && saved.day);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
