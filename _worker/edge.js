@@ -227,7 +227,7 @@ const handler = {
     }
 
     const art = /^(\/(?:en|fr|de))?\/(notizie|news|actualites|nachrichten)\/([a-z0-9]{6,12})\/$/.exec(path);
-    if (art) { const r = await articlePage(env, path, art[3], request); if (r) return r; }
+    if (art) { const r = await articlePage(env, path, art[3], request); if (r) return withFeed(r, path); }
 
     const { resp, ext, ok } = await origin(path, request);
     if (!ok) {
@@ -259,10 +259,10 @@ const handler = {
             const A = archive(L, data, lang);
             rw = rw.on('#lk-archive', { element(el) { el.setInnerContent(A, { html: true }); } });
           }
-          return secure(rw.transform(resp), pageCache);
+          return secure(withFeed(rw.transform(resp), path), pageCache);
         }
       }
-      return secure(resp, pageCache);
+      return secure(withFeed(resp, path), pageCache);
     }
     const extra = { 'Cache-Control': /\.(js|css)$/.test(path) ? 'public, max-age=3600' : path.startsWith('/assets/') ? 'public, max-age=86400' : 'public, max-age=3600' };
     if (ext === 'pdf') extra['Content-Disposition'] = 'inline';
@@ -356,6 +356,13 @@ async function sitemaps(env, path) {
     return secure(new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${out.join('\n')}\n</urlset>\n`, { headers: hdr }));
   }
   return null;
+}
+
+// Ogni pagina annuncia il feed RSS della sua lingua, così lettori di feed e aggregatori lo trovano da soli.
+function withFeed(resp, path) {
+  const m = /^\/(en|fr|de)\//.exec(path);
+  const href = m ? `/${m[1]}/feed.xml` : '/feed.xml';
+  return new HTMLRewriter().on('head', { element(el) { el.append(`<link rel="alternate" type="application/rss+xml" title="LINKARCO" href="${href}">`, { html: true }); } }).transform(resp);
 }
 
 // ---------- Feed RSS per lingua: le ultime notizie per lettori di feed, aggregatori e Google News ----------
