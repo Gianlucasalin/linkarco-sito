@@ -117,6 +117,27 @@ export function italia(L, list, lang) {
   return (list || []).slice(0, 6).map((it) => card(L, it, lang, 'italy', used)).join('');
 }
 
+// L'Osservatorio in cifre: numeri chiave e barre orizzontali, nel riquadro scuro della casa.
+const NUM = (v, dec, lang) => (+v).toLocaleString(lang === 'en' ? 'en-GB' : lang, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const tr = (o, lang) => (o && typeof o === 'object' ? o[lang] || o.en || o.it || '' : o || '');
+export function obsHtml(o, lang) {
+  if (!o || !Array.isArray(o.groups)) return '';
+  const u = tr(o.unit, lang), nw = tr(o.nw, lang), d = +o.dec || 1;
+  const stats = (o.stats || []).map((s) => `<div class="ob-stat"><b>${esc(NUM(s.v, s.dec ?? d, lang))}</b><i>${esc(tr(s.u, lang) || u)}</i><span>${esc(tr(s.l, lang))}</span></div>`).join('');
+  // Settori e aree sono parti dello stesso totale: stessa scala, perché le barre si confrontino davvero.
+  const common = Math.max(...o.groups.flatMap((g) => g.rows.map((r) => +r.v || 0))) || 1;
+  const bars = (g, ranked) => {
+    const max = ranked ? Math.max(...g.rows.map((r) => +r.v || 0)) || 1 : common;
+    return `<figure class="ob-g${ranked ? ' ob-top' : ''}"><figcaption>${esc(tr(g.t, lang))}</figcaption>${g.rows.map((r, i) => {
+      const val = `${NUM(r.v, d, lang)} ${u}`, cnt = r.n ? `${r.n} ${nw}` : '';
+      const tip = `${tr(r.l, lang)}: ${val}${cnt ? ', ' + cnt : ''}`;
+      return `<div class="ob-row${r.hl ? ' hl' : ''}" tabindex="0" data-tip="${esc(tip)}"><span class="ob-l">${ranked ? `<em>${i + 1}</em>` : ''}${esc(tr(r.l, lang))}</span><span class="ob-bar"><s style="width:${Math.max(1.5, (100 * (+r.v || 0)) / max).toFixed(1)}%"></s></span><span class="ob-v">${esc(NUM(r.v, d, lang))}${cnt ? `<small>${esc(cnt)}</small>` : ''}</span></div>`;
+    }).join('')}</figure>`;
+  };
+  return `<aside class="obs"><p class="ob-k">${esc(tr(o.kick, lang))}</p><div class="ob-stats">${stats}</div><div class="ob-gs">${o.groups.map((g) => bars(g, false)).join('')}</div>` +
+    (o.top ? bars(o.top, true) : '') + `<p class="ob-n">${esc(tr(o.note, lang))}</p></aside>`;
+}
+
 export function article(L, it, lang, related) {
   const loc = it[lang] || it.en || {};
   const used = new Set();
@@ -124,7 +145,9 @@ export function article(L, it, lang, related) {
   const ph = L.PHOTOS[key] || key;
   const date = fmtPublished(L, it, lang);
   const T = L.T[lang];
-  const body = (Array.isArray(loc.body) && loc.body.length ? loc.body : [loc.text]).map(para).join('');
+  const paras = (Array.isArray(loc.body) && loc.body.length ? loc.body : [loc.text]).map(para);
+  if (it.obs) paras.splice(Math.min(2, paras.length), 0, obsHtml(it.obs, lang));
+  const body = paras.join('');
   const A = (L.ARCH || {})[lang];
   const isIt = it.country === 'IT' || it.section === 'italia';
   const where = esc(cname(L, isIt ? 'IT' : it.country, lang)), what = esc(catName(L, it.category, lang));
