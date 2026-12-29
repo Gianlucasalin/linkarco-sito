@@ -296,8 +296,9 @@ async function connect(day) {
   try {
     const lt = await mcp.listTools();
     const srv = (lt.servers || []).find(s => (s.tools || []).some(t => t.name === 'execute') && /cloudflare/i.test(s.server));
+    const names = (lt.servers || []).map(s => s.server + ' [' + (s.tools || []).map(t => t.name).join(', ') + ']').join('; ');
     if (srv) SERVER = srv.server;
-    else if (!(lt.servers || []).length) { status('Il connettore Cloudflare non risulta collegato al tuo account Claude (Impostazioni > Connettori). Collegalo e premi Aggiorna.', true); mcp = null; return; }
+    else { status('Non trovo il connettore Cloudflare con lo strumento execute nel tuo account Claude. Connettori visti da questa pagina: ' + (names || 'nessuno') + '. Scrivi a Claude questa frase.', true); mcp = null; return; }
   } catch (e) { if (e && e.code === 'held_export') { status(e.message || ('In questa vista i connettori non sono disponibili. Apri: ' + LINK), true); mcp = null; return; } }
   load(day);
 }
