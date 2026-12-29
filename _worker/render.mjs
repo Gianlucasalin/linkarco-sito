@@ -57,6 +57,12 @@ export function photoFor(L, it, used) {
   for (const k of cands) if (L.PHOTOS[k] && !used.has(k)) { used.add(k); return k; }
   return want && (L.PHOTOS[want] || PHOTO_ID.test(want)) ? want : (cands[0] || 'cantiere');
 }
+// Immagine di apertura propria (per esempio il grafico dell'Osservatorio), servita dal sito; una per lingua.
+const HERO = /^\/assets\/img\/[a-z0-9\/_-]+\.(jpg|png)$/;
+export function heroOf(it, lang) {
+  const h = it.hero && typeof it.hero === 'object' ? it.hero[lang] || it.hero.en || it.hero.it : it.hero;
+  return HERO.test(h || '') ? h : '';
+}
 export const photoSrc = (key, w) => `/ph/${encodeURIComponent(key)}/${w}.jpg`;
 export function img(key, sizes, eager) {
   const set = [480, 800, 1200, 1600].map((w) => `${photoSrc(key, w)} ${w}w`).join(', ');
@@ -158,7 +164,7 @@ export function article(L, it, lang, related) {
   const srcDate = ed ? '' : fmtDate(L, it.date, lang);
   const more = (related || []).filter((r) => itemId(r) !== itemId(it)).slice(0, 3).map((r) => card(L, r, lang, 'card', used)).join('');
   return `<header class="art-h"><div class="wrap narrow"><p class="tag">${tag}</p><h1>${esc(loc.title)}</h1><p class="lead">${esc(loc.text)}</p>${byline}<p class="meta">${date ? `${esc(T.published)} ${esc(date)} · ` : ''}${esc(T.src)}: ${esc(it.source)}${srcDate ? ', ' + esc(srcDate) : ''}</p></div></header>` +
-    `<figure class="art-ph">${img(ph, '100vw', true)}${kpiHtml(kpi(it, lang), lang)}</figure>` +
+    (heroOf(it, lang) ? `<figure class="art-ph art-hero"><img src="${heroOf(it, lang)}" alt="${esc(loc.title)}" width="1600" height="900" fetchpriority="high" decoding="async"></figure>` : `<figure class="art-ph">${img(ph, '100vw', true)}${kpiHtml(kpi(it, lang), lang)}</figure>`) +
     `<div class="wrap narrow art-body">${body}${ed ? (Array.isArray(it.sources) && it.sources.length ? `<p class="srcline">${esc(T.src)}: ${it.sources.map((x) => `<a href="${esc(safeUrl(x.url))}" rel="noopener nofollow" target="_blank">${esc(x.name)}</a>`).join(' · ')}</p>` : '') : `<p class="srcline">${esc(T.src)}: <a href="${esc(safeUrl(it.url))}" rel="noopener nofollow" target="_blank">${esc(it.source)}</a></p>`}</div>` +
     (more ? `<section class="art-more"><div class="wrap"><h2 class="gh"><span>${esc(T.more)}</span></h2><div class="cards">${more}</div></div></section>` : '');
 }
@@ -217,7 +223,9 @@ export function editorialBox(L, it, lang) {
   const href = artUrl(L, it, lang);
   const kick = T[it.section === 'osservatorio' ? 'osservatorio' : 'editorial'] || '';
   const date = fmtDate(L, it.date || it.added, lang);
-  return `<div class="ed-card rv"><div><p class="kick">${esc(kick)}${date ? ' · ' + esc(date) : ''}</p><h2><a href="${href}">${esc(loc.title)}</a></h2><p class="lead">${esc(loc.text)}</p><p class="write"><a class="link" href="${href}">${esc(T.ed_read || '')} →</a></p></div><a class="ed-ph" href="${href}" tabindex="-1" aria-hidden="true">${img(ph, '(max-width: 900px) 100vw, 45vw', false)}</a></div>`;
+  const hero = heroOf(it, lang);
+  const pic = hero ? `<img src="${hero}" alt="" width="1600" height="900" loading="lazy" decoding="async">` : img(ph, '(max-width: 900px) 100vw, 45vw', false);
+  return `<div class="ed-card rv"><div><p class="kick">${esc(kick)}${date ? ' · ' + esc(date) : ''}</p><h2><a href="${href}">${esc(loc.title)}</a></h2><p class="lead">${esc(loc.text)}</p><p class="write"><a class="link" href="${href}">${esc(T.ed_read || '')} →</a></p></div><a class="ed-ph${hero ? ' ed-hero' : ''}" href="${href}" tabindex="-1" aria-hidden="true">${pic}</a></div>`;
 }
 
 // Intestazione SEO di un articolo: lingue alternative, anteprime social e dati strutturati per Google News.
@@ -229,7 +237,7 @@ export function articleHead(L, it, lang, site) {
   const raw = it[lang] || it.en || {};
   const loc = { title: clean(raw.title), text: clean(raw.text) };
   const key = photoFor(L, it, new Set());
-  const ph = `${site}/ph/${encodeURIComponent(L.PHOTOS[key] || key)}/1200.jpg`;
+  const ph = heroOf(it, lang) ? site + heroOf(it, lang) : `${site}/ph/${encodeURIComponent(L.PHOTOS[key] || key)}/1200.jpg`;
   const date = published(it);
   const ed = isEd(it);
   const ld = { '@context': 'https://schema.org', '@type': ed ? 'OpinionNewsArticle' : 'NewsArticle', headline: String(loc.title || '').slice(0, 110), description: loc.text || '',

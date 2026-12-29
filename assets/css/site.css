@@ -792,3 +792,6 @@ html.film-on{overflow:hidden;background:#000}
 .obs .ob-row:hover::after,.obs .ob-row:focus::after{opacity:1;transform:none}
 .obs .ob-n{font:400 12px/1.5 var(--sans)!important;color:rgba(236,231,221,.6);margin:22px 0 0!important}
 @media (max-width:760px){.art-body .obs{width:auto;margin:40px -6px 36px;padding:22px 16px 20px}.obs .ob-stats{grid-template-columns:1fr 1fr}.obs .ob-stat:nth-child(3){padding-left:0;border-left:0}.obs .ob-stat:nth-child(n+3){border-top:1px solid rgba(236,231,221,.12)}.obs .ob-stat b{font-size:36px}.obs .ob-gs{grid-template-columns:1fr;gap:26px}.obs .ob-row{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 64px;gap:10px}.obs .ob-top .ob-row{grid-template-columns:minmax(0,1fr) 64px;row-gap:8px}.obs .ob-top .ob-l{grid-column:1/-1}}
+.art-ph.art-hero{aspect-ratio:16/9;max-width:1280px}
+.art-ph.art-hero img{object-fit:contain;filter:none}
+.ed-ph.ed-hero img{filter:none}
