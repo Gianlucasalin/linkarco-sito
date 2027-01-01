@@ -175,6 +175,7 @@ def home(lang, R):
 </div>
 </section>
 
+<section id="editoriale" class="edit edit-top"{"" if R.get("edit") else " hidden"}><div class="wrap" id="lk-editoriale">{R.get("edit", "")}</div></section>
 <section class="statement" data-sc aria-label="LINKARCO"><div class="wrap"><p class="words">{statement(lang)}</p></div></section>
 
 <section id="notizie" class="news-sec">
@@ -193,8 +194,6 @@ def home(lang, R):
 <div class="italy-row" id="lk-italia">{R["italia"]}</div>
 </div>
 </section>
-
-<section id="editoriale" class="edit"{"" if R.get("edit") else " hidden"}><div class="wrap" id="lk-editoriale">{R.get("edit", "")}</div></section>
 
 <section id="dossier" class="page-light hdos">
 <div class="wrap"><div class="shead rv"><div><p class="kick">{E(DOS_NAV[lang])}</p><h2>{E(DTX["h"][lang])}</h2></div><p class="meta">{E(DTX["p"][lang])}</p></div>

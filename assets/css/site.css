@@ -795,3 +795,11 @@ html.film-on{overflow:hidden;background:#000}
 .art-ph.art-hero{aspect-ratio:16/9;max-width:1280px}
 .art-ph.art-hero img{object-fit:contain;filter:none}
 .ed-ph.ed-hero img{filter:none}
+
+/* Osservatorio ed editoriale in evidenza, subito dopo l'apertura (1/1/2027) */
+.edit.edit-top{padding:96px 0 104px}
+.edit-top .ed-card{border-top:3px solid var(--oro);padding-top:44px}
+.edit-top h2{font-size:clamp(34px,4.2vw,62px);line-height:1.04}
+.edit-top .lead{font-size:clamp(17px,1.35vw,20px);line-height:1.5}
+.edit-top .kick{font-weight:700;letter-spacing:.16em}
+@media (max-width:900px){.edit.edit-top{padding:64px 0 72px}.edit-top .ed-card{padding-top:32px}}
